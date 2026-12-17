@@ -1,0 +1,69 @@
+name: Release
+
+# Push a tag like v0.1.0: builds rustyeq.exe for x64 and arm64, zips each with the licence and the README, and publishes a
+# GitHub release with the zips and their SHA-256. rustyfiles installs the add-on from these zips (its id is "rustyeq", so the
+# zip has rustyeq.exe at its top), checking the SHA-256 against the list in its own repository (addons.json), as HyperDownload.
+# The Velopack installer (scripts/pack.ps1) is a separate path and is not built here.
+on:
+  push:
+    tags: ["v*"]
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: windows-latest
+    continue-on-error: ${{ matrix.arch == 'arm64' }}
+    strategy:
+      matrix:
+        include:
+          - target: x86_64-pc-windows-msvc
+            arch: x64
+          # arm64 has never been built for rustyeq (no x86-only code found, but nothing proves it links): a failure here must not
+          # stop the x64 zip from being published
+          - target: aarch64-pc-windows-msvc
+            arch: arm64
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: ${{ matrix.target }}
+      - uses: Swatinem/rust-cache@v2
+        with:
+          key: ${{ matrix.target }}
+      - name: Version matches the tag
+        shell: pwsh
+        run: |
+          $v = '${{ github.ref_name }}'.TrimStart('v')
+          $crate = (Select-String -Path Cargo.toml -Pattern '^version = "(.+)"' | Select-Object -First 1).Matches[0].Groups[1].Value
+          if ($v -ne $crate) { throw "tag $v but Cargo.toml says $crate" }
+      - name: Build
+        run: cargo build --release --locked -p eq-app --target ${{ matrix.target }}
+      - name: Zip
+        shell: pwsh
+        run: |
+          $v = '${{ github.ref_name }}'.TrimStart('v')
+          New-Item -ItemType Directory pack | Out-Null
+          Copy-Item target/${{ matrix.target }}/release/rustyeq.exe, LICENSE, README.md pack
+          $zip = "rustyeq-$v-${{ matrix.arch }}.zip"
+          Compress-Archive -Path pack/* -DestinationPath $zip
+          (Get-FileHash $zip -Algorithm SHA256).Hash.ToLower() + "  $zip" | Out-File -Encoding ascii "$zip.sha256"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ${{ matrix.arch }}
+          path: rustyeq-*.zip*
+
+  release:
+    needs: build
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          merge-multiple: true
+      - name: Publish
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          v="${GITHUB_REF_NAME#v}"
+          gh release create "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY" --title "rustyeq $v" --notes "rustyeq $v, the rustyfiles add-on. Installed from rustyfiles' Settings > Add-ons. Equalizer APO must be installed first." rustyeq-*.zip rustyeq-*.zip.sha256
