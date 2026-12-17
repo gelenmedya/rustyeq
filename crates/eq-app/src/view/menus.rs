@@ -1,4 +1,4 @@
-//! The two menus the header's pickers open: which speakers, and which tone.
+//! The menus the header opens: which speakers, which tone, the sound engine, and which language.
 
 use eq_core::autoeq::{Entry, search};
 use eq_core::speaker::builtin;
@@ -8,6 +8,7 @@ use gpui_kit::prelude::FluentBuilder;
 use gpui_kit::*;
 
 use super::{ASH, ASH_DIM, EqWindow, INK, YOLK};
+use crate::i18n::Lang;
 use crate::model::SpeakerChoice;
 use crate::t;
 use crate::tones;
@@ -17,9 +18,12 @@ pub(crate) enum Menu {
     Speaker,
     Tone,
     Engine,
+    Language,
 }
 
 const PANEL_W: f32 = 372.0;
+/// The language list is as tall as this at most; the window is not much taller than it.
+const LANGUAGE_LIST_H: f32 = 440.0;
 /// The box value is stepped, not typed: 5 Hz at a time between these.
 const BOX_HZ: (f32, f32, f32) = (20.0, 300.0, 5.0);
 
@@ -44,6 +48,7 @@ impl EqWindow {
                     self.name_input = Some(input);
                 }
             }
+            Menu::Language => {}
             Menu::Engine => {
                 self.outputs = eq_win::devices::outputs();
                 self.selector_error = None;
@@ -125,6 +130,15 @@ impl EqWindow {
             });
         })
         .detach();
+    }
+
+    /// Switches the interface language now and keeps it in the settings ("system" follows Windows again).
+    fn choose_language(&mut self, lang: Lang, window: &mut Window, cx: &mut Context<Self>) {
+        let code = lang.code();
+        self.model.language = (lang != Lang::System).then(|| code.to_owned());
+        crate::i18n::set_language(crate::i18n::pick_language(self.model.language.as_deref(), &crate::i18n::windows_locale()));
+        self.close_menu(window, cx);
+        self.changed(cx);
     }
 
     fn choose_speaker(&mut self, choice: SpeakerChoice, window: &mut Window, cx: &mut Context<Self>) {
@@ -295,6 +309,17 @@ fn engine_rows(view: &mut EqWindow, cx: &mut Context<EqWindow>) -> Div {
             v.close_menu(window, cx);
         })))
     })
+}
+
+/// The language menu: "same as Windows", then every language there is a file for, by its own name. Many lines, so it scrolls.
+fn language_rows(view: &mut EqWindow, cx: &mut Context<EqWindow>) -> Div {
+    let chosen = view.model.language.as_deref().map_or(Lang::System, Lang::from_code);
+    let mut list = v_flex().child(row("language-system", t!("Windows ile aynı"), chosen == Lang::System).on_click(cx.listener(|v, _, window, cx| v.choose_language(Lang::System, window, cx))));
+    list = list.child(rule());
+    for (n, lang) in Lang::all().into_iter().enumerate() {
+        list = list.child(row(("language", n), lang.native_name(), chosen == lang).on_click(cx.listener(move |v, _, window, cx| v.choose_language(lang, window, cx))));
+    }
+    v_flex().child(div().id("language-list").max_h(px(LANGUAGE_LIST_H)).overflow_y_scroll().child(list))
 }
 
 fn rule() -> Div {
@@ -487,6 +512,7 @@ pub fn overlay(view: &mut EqWindow, cx: &mut Context<EqWindow>) -> Option<Statef
         }
         Menu::Tone => tone_rows(view, cx),
         Menu::Engine => engine_rows(view, cx),
+        Menu::Language => language_rows(view, cx),
     };
     Some(
         div()
@@ -501,7 +527,8 @@ pub fn overlay(view: &mut EqWindow, cx: &mut Context<EqWindow>) -> Option<Statef
                 div()
                     .id("menu")
                     .absolute()
-                    .left(anchor.left())
+                    // the language chip is at the window's right edge: its menu hangs to the left of it
+                    .left(if menu == Menu::Language { anchor.right() - px(PANEL_W) } else { anchor.left() })
                     .top(anchor.bottom() + px(6.))
                     .w(px(PANEL_W))
                     .p(px(8.))

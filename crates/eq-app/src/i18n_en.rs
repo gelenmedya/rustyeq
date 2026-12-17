@@ -1,7 +1,6 @@
 //! English for every interface string. The Turkish text is the key (rustyfiles' convention). `{N}` stands for a number.
 
 pub static EN: &[(&str, &str)] = &[
-    ("Hoparlör", "Speaker"),
     ("Ton", "Tone"),
     ("Bu hoparlör {N} Hz altını çalamaz; buradaki artış yalnızca ses yüksekliğinden yer", "This speaker cannot play below {N} Hz; a boost there only costs loudness"),
     ("Yüksek seste hoparlör bunu kendisi ezer", "At high volume the speaker's own limiter flattens this"),
@@ -35,7 +34,6 @@ pub static EN: &[(&str, &str)] = &[
     ("Yeniden dene", "Try again"),
     ("rustyeq henüz devrede değil", "rustyeq is not in effect yet"),
     ("Tonu aç", "Switch the tone on"),
-    ("Hoparlörü Equalizer APO'da seç", "Choose the speakers in Equalizer APO"),
     ("Kendi ayarın", "Your own"),
     ("{N} Hz'e kadar", "down to {N} Hz"),
     ("Bilinmiyor", "Unknown"),
@@ -85,7 +83,6 @@ pub static EN: &[(&str, &str)] = &[
     ("Alt kesme", "High-pass"),
     ("Üst kesme", "Low-pass"),
     ("Çıkış", "Output"),
-    ("Kulaklık ara", "Search headphones"),
     ("{N} indiriliyor…", "Fetching {N}…"),
     ("Düzeltme alınamadı. İnternet bağlantısını kontrol et", "The correction could not be fetched. Check the internet connection"),
     ("Liste indiriliyor…", "Fetching the list…"),
@@ -95,7 +92,6 @@ pub static EN: &[(&str, &str)] = &[
     ("Ölçüm: {N}", "Measured by {N}"),
     ("Düzeltme açık", "Correction on"),
     ("Düzeltme kapalı", "Correction off"),
-    ("Kulaklık düzeltmesi", "Headphone correction"),
     ("Yapay zekâ bağlantısını kopyala", "Copy the AI assistant connection"),
     ("Kopyalandı: yapay zekâ uygulamanın MCP ayarına yapıştır", "Copied: paste it into your AI app's MCP settings"),
     ("Ölçülen yanıtı göster", "Show the measured response"),
@@ -120,4 +116,5 @@ pub static EN: &[(&str, &str)] = &[
     ("Aygıt seçici açılamadı: {N}", "The device selector could not be opened: {N}"),
     ("Ayarını rustyeq yazıyor", "Its configuration is written by rustyeq"),
     ("Ayarını şu an başka bir şey yazıyor (Peace ya da elle yazılmış bir ayar)", "Its configuration is written by something else now (Peace, or a hand-written one)"),
+    ("Windows ile aynı", "Same as Windows"),
 ];

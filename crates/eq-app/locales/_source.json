@@ -1,0 +1,742 @@
+[
+ {
+  "id": "ff9b641e",
+  "key": "Ton",
+  "tr": "Ton",
+  "en": "Tone",
+  "note": "label of the tone picker in the header, a small word before the tone's name (the equalizer setting, not a musical note)"
+ },
+ {
+  "id": "85f71ace",
+  "key": "Bu hoparlör {N} Hz altını çalamaz; buradaki artış yalnızca ses yüksekliğinden yer",
+  "tr": "Bu hoparlör {N} Hz altını çalamaz; buradaki artış yalnızca ses yüksekliğinden yer",
+  "en": "This speaker cannot play below {N} Hz; a boost there only costs loudness"
+ },
+ {
+  "id": "e7a36549",
+  "key": "Yüksek seste hoparlör bunu kendisi ezer",
+  "tr": "Yüksek seste hoparlör bunu kendisi ezer",
+  "en": "At high volume the speaker's own limiter flattens this"
+ },
+ {
+  "id": "c1be9e97",
+  "key": "{N} Hz ve altı; hoparlörüne göre ayarlı",
+  "tr": "{N} Hz ve altı; hoparlörüne göre ayarlı",
+  "en": "{N} Hz and below; set for your speaker"
+ },
+ {
+  "id": "7a8e77d4",
+  "key": "{N} Hz ve altı",
+  "tr": "{N} Hz ve altı",
+  "en": "{N} Hz and below"
+ },
+ {
+  "id": "ef97f0db",
+  "key": "Parlaklık ekler",
+  "tr": "Parlaklık ekler",
+  "en": "Adds brightness",
+  "note": "a short hint under a tone card: this setting makes the sound brighter"
+ },
+ {
+  "id": "af43abe8",
+  "key": "Sertliği alır",
+  "tr": "Sertliği alır",
+  "en": "Takes the edge off"
+ },
+ {
+  "id": "ba8b1028",
+  "key": "{N} kHz ve üstü",
+  "tr": "{N} kHz ve üstü",
+  "en": "{N} kHz and above"
+ },
+ {
+  "id": "aedf54c7",
+  "key": "Fazlası ortadaki vokali geri iter",
+  "tr": "Fazlası ortadaki vokali geri iter",
+  "en": "More pushes the centred vocal back"
+ },
+ {
+  "id": "fad828d8",
+  "key": "Vokal ve lead bölgesine dokunmaz",
+  "tr": "Vokal ve lead bölgesine dokunmaz",
+  "en": "Leaves vocals and leads alone"
+ },
+ {
+  "id": "cdc6a2f7",
+  "key": "Ton kapalı; ses yüksekliği aynı tutuluyor",
+  "tr": "Ton kapalı; ses yüksekliği aynı tutuluyor",
+  "en": "Tone off; loudness kept the same"
+ },
+ {
+  "id": "96da32a4",
+  "key": "Yalnızca fark çalıyor",
+  "tr": "Yalnızca fark çalıyor",
+  "en": "Playing only the difference"
+ },
+ {
+  "id": "0de8617d",
+  "key": "Ses {N} dB kısıldı, kartın ya da hoparlörün düğmesinden o kadar aç",
+  "tr": "Ses {N} dB kısıldı, kartın ya da hoparlörün düğmesinden o kadar aç",
+  "en": "The sound is {N} dB quieter; turn your interface or speakers up by that much"
+ },
+ {
+  "id": "16e7464a",
+  "key": "Otomatik ayarlanıyor",
+  "tr": "Otomatik ayarlanıyor",
+  "en": "Set automatically",
+  "note": "a status line under the preamp figure: the level is being set by the program itself"
+ },
+ {
+  "id": "ff974a9d",
+  "key": "Ön kazanç {N} dB",
+  "tr": "Ön kazanç {N} dB",
+  "en": "Preamp {N} dB"
+ },
+ {
+  "id": "dcbc7f4d",
+  "key": "Bas",
+  "tr": "Bas",
+  "en": "Bass",
+  "note": "name of a card with a knob: the low frequencies (bass)"
+ },
+ {
+  "id": "1397066c",
+  "key": "Tiz",
+  "tr": "Tiz",
+  "en": "Treble",
+  "note": "name of a card with a knob: the high frequencies (treble)"
+ },
+ {
+  "id": "899df028",
+  "key": "Genişlik",
+  "tr": "Genişlik",
+  "en": "Width",
+  "note": "name of a card with a knob: the stereo width of the sound"
+ },
+ {
+  "id": "57d5367d",
+  "key": "Kapalı",
+  "tr": "Kapalı",
+  "en": "Off",
+  "note": "value shown on the width card when the width effect is off"
+ },
+ {
+  "id": "701fa038",
+  "key": "Farkı dinle",
+  "tr": "Farkı dinle",
+  "en": "Hear the difference"
+ },
+ {
+  "id": "3df1d71d",
+  "key": "Hoparlörü ve odayı test et",
+  "tr": "Hoparlörü ve odayı test et",
+  "en": "Test the speakers and the room"
+ },
+ {
+  "id": "641f47ca",
+  "key": "Yayılmış seslere eklenen",
+  "tr": "Yayılmış seslere eklenen",
+  "en": "Added to spread sounds"
+ },
+ {
+  "id": "0306d73e",
+  "key": "{N} Hz altını çalamaz",
+  "tr": "{N} Hz altını çalamaz",
+  "en": "cannot play below {N} Hz"
+ },
+ {
+  "id": "8ed39b44",
+  "key": "Equalizer APO kurulu değil",
+  "tr": "Equalizer APO kurulu değil",
+  "en": "Equalizer APO is not installed"
+ },
+ {
+  "id": "b9548996",
+  "key": "rustyeq sesi onun üzerinden ayarlar. Kurduktan sonra bu pencereye dön.",
+  "tr": "rustyeq sesi onun üzerinden ayarlar. Kurduktan sonra bu pencereye dön.",
+  "en": "rustyeq sets the sound through it. Come back to this window once it is installed."
+ },
+ {
+  "id": "e301bb0e",
+  "key": "İndirme sayfasını aç",
+  "tr": "İndirme sayfasını aç",
+  "en": "Open the download page"
+ },
+ {
+  "id": "9812dcee",
+  "key": "Equalizer APO şu an başka bir ayar kullanıyor",
+  "tr": "Equalizer APO şu an başka bir ayar kullanıyor",
+  "en": "Equalizer APO is using another setup right now"
+ },
+ {
+  "id": "ec873307",
+  "key": "Devral",
+  "tr": "Devral",
+  "en": "Take over",
+  "note": "a button in a banner: take over Equalizer APO's settings file for this app"
+ },
+ {
+  "id": "66e09026",
+  "key": "Kapat",
+  "tr": "Kapat",
+  "en": "Close",
+  "note": "a small button that dismisses a banner or a strip"
+ },
+ {
+  "id": "f71202af",
+  "key": "Ayar klasörüne yazılamadı",
+  "tr": "Ayar klasörüne yazılamadı",
+  "en": "The config folder could not be written"
+ },
+ {
+  "id": "30cd1f85",
+  "key": "Yeniden dene",
+  "tr": "Yeniden dene",
+  "en": "Try again",
+  "note": "a button in an error banner: try writing the settings file again"
+ },
+ {
+  "id": "469c7dd2",
+  "key": "rustyeq henüz devrede değil",
+  "tr": "rustyeq henüz devrede değil",
+  "en": "rustyeq is not in effect yet"
+ },
+ {
+  "id": "d339e5e8",
+  "key": "Tonu aç",
+  "tr": "Tonu aç",
+  "en": "Switch the tone on"
+ },
+ {
+  "id": "69815f1a",
+  "key": "Kendi ayarın",
+  "tr": "Kendi ayarın",
+  "en": "Your own",
+  "note": "name shown in the tone picker when the tone is the user's own, not a saved or built-in one"
+ },
+ {
+  "id": "a49e16ec",
+  "key": "{N} Hz'e kadar",
+  "tr": "{N} Hz'e kadar",
+  "en": "down to {N} Hz"
+ },
+ {
+  "id": "f70dcee9",
+  "key": "Bilinmiyor",
+  "tr": "Bilinmiyor",
+  "en": "Unknown",
+  "note": "value shown for the speakers when they are not known"
+ },
+ {
+  "id": "530bebfa",
+  "key": "Düz",
+  "tr": "Düz",
+  "en": "Flat",
+  "note": "name of a built-in tone: flat, no change to the sound"
+ },
+ {
+  "id": "88642702",
+  "key": "Dolgun",
+  "tr": "Dolgun",
+  "en": "Full",
+  "note": "name of a built-in tone: full, with more bass and warmth"
+ },
+ {
+  "id": "3e97fd7c",
+  "key": "Dolgun ve geniş",
+  "tr": "Dolgun ve geniş",
+  "en": "Full and wide"
+ },
+ {
+  "id": "f3317469",
+  "key": "Tonun adı",
+  "tr": "Tonun adı",
+  "en": "Name of the tone"
+ },
+ {
+  "id": "12759bf6",
+  "key": "Kutudaki değer",
+  "tr": "Kutudaki değer",
+  "en": "From the box"
+ },
+ {
+  "id": "57a87651",
+  "key": "−3 dB frekansı",
+  "tr": "−3 dB frekansı",
+  "en": "−3 dB frequency"
+ },
+ {
+  "id": "892b263e",
+  "key": "Kullan",
+  "tr": "Kullan",
+  "en": "Use",
+  "note": "a small button: use the typed speaker limit value"
+ },
+ {
+  "id": "8503ac0e",
+  "key": "Bilmiyorum",
+  "tr": "Bilmiyorum",
+  "en": "I don't know"
+ },
+ {
+  "id": "40bc51c7",
+  "key": "Sil",
+  "tr": "Sil",
+  "en": "Remove",
+  "note": "a small button: delete a saved tone, or remove a band"
+ },
+ {
+  "id": "80a231d5",
+  "key": "Kaydet",
+  "tr": "Kaydet",
+  "en": "Save",
+  "note": "a small button in the tone menu: save the current tone under the typed name"
+ },
+ {
+  "id": "384242e3",
+  "key": "Bu testler ani değişiklikleri ve sınırı bulur, mutlak düzeyi değil; kulak alçak tonlara daha az duyarlıdır.",
+  "tr": "Bu testler ani değişiklikleri ve sınırı bulur, mutlak düzeyi değil; kulak alçak tonlara daha az duyarlıdır.",
+  "en": "These tests find sudden changes and limits, not absolute levels; the ear is less sensitive to low tones."
+ },
+ {
+  "id": "276fcd7c",
+  "key": "Vazgeç",
+  "tr": "Vazgeç",
+  "en": "Cancel",
+  "note": "a button in the listening test: cancel the test"
+ },
+ {
+  "id": "f976bce7",
+  "key": "Tamam",
+  "tr": "Tamam",
+  "en": "Done",
+  "note": "a button in the listening test: close the finished test (OK)"
+ },
+ {
+  "id": "6d01a751",
+  "key": "Neyi test edelim?",
+  "tr": "Neyi test edelim?",
+  "en": "What shall we test?"
+ },
+ {
+  "id": "bb046bde",
+  "key": "Hoparlörün alt sınırı",
+  "tr": "Hoparlörün alt sınırı",
+  "en": "How low the speakers go"
+ },
+ {
+  "id": "9ed83c37",
+  "key": "Oda (oturduğun yer)",
+  "tr": "Oda (oturduğun yer)",
+  "en": "The room (where you sit)"
+ },
+ {
+  "id": "fb195869",
+  "key": "Bu tonu rahat bir düzeye getir. Sonraki tonlarda sesi yükseltme.",
+  "tr": "Bu tonu rahat bir düzeye getir. Sonraki tonlarda sesi yükseltme.",
+  "en": "Bring this tone to a comfortable level. Do not turn it up for the tones that follow."
+ },
+ {
+  "id": "ed2c6daf",
+  "key": "Hazırım",
+  "tr": "Hazırım",
+  "en": "Ready",
+  "note": "a button in the listening test: I am ready, start the next tone"
+ },
+ {
+  "id": "a1f14859",
+  "key": "Temiz duyuyorum",
+  "tr": "Temiz duyuyorum",
+  "en": "I hear it clean"
+ },
+ {
+  "id": "2fad281c",
+  "key": "Bozuk ya da tıkırtılı",
+  "tr": "Bozuk ya da tıkırtılı",
+  "en": "Rough or rattling"
+ },
+ {
+  "id": "8ca73d1d",
+  "key": "Duymuyorum",
+  "tr": "Duymuyorum",
+  "en": "I hear nothing"
+ },
+ {
+  "id": "9f80bac8",
+  "key": "Yeniden çal",
+  "tr": "Yeniden çal",
+  "en": "Play again",
+  "note": "a button in the listening test: play the test tone once more"
+ },
+ {
+  "id": "ce8e9cfc",
+  "key": "Ton kayarken duyduğunu işaretle; eğrinin üstünde sürükleyerek tonu kendin de gezdirebilirsin.",
+  "tr": "Ton kayarken duyduğunu işaretle; eğrinin üstünde sürükleyerek tonu kendin de gezdirebilirsin.",
+  "en": "Mark what you hear as the tone slides; drag on the curve to move the tone yourself."
+ },
+ {
+  "id": "acd39c32",
+  "key": "Gürlüyor (G)",
+  "tr": "Gürlüyor (G)",
+  "en": "Booms (G)",
+  "note": "a mark button in the room test: this frequency booms; the letter in brackets is its keyboard key and must stay a key"
+ },
+ {
+  "id": "2a954cae",
+  "key": "Kayboluyor (K)",
+  "tr": "Kayboluyor (K)",
+  "en": "Vanishes (K)",
+  "note": "a mark button in the room test: this frequency vanishes; the letter in brackets is its keyboard key and must stay a key"
+ },
+ {
+  "id": "66aa7c8d",
+  "key": "İyi (I)",
+  "tr": "İyi (I)",
+  "en": "Good (I)",
+  "note": "a mark button in the room test: this frequency sounds good; the letter in brackets is its keyboard key and must stay a key"
+ },
+ {
+  "id": "647588eb",
+  "key": "Bitir",
+  "tr": "Bitir",
+  "en": "Finish",
+  "note": "a button in the room test: finish the test"
+ },
+ {
+  "id": "fa432fa2",
+  "key": "Bu hoparlör senin kulağınla {N} Hz'e kadar temiz iniyor",
+  "tr": "Bu hoparlör senin kulağınla {N} Hz'e kadar temiz iniyor",
+  "en": "By your ear these speakers play cleanly down to {N} Hz"
+ },
+ {
+  "id": "782c4248",
+  "key": "Temiz duyulan bir ton çıkmadı; ses düzeyini biraz açıp yeniden dene.",
+  "tr": "Temiz duyulan bir ton çıkmadı; ses düzeyini biraz açıp yeniden dene.",
+  "en": "No tone was heard cleanly; turn the level up a little and try again."
+ },
+ {
+  "id": "0965e44e",
+  "key": "Üreticinin verdiği sınır: {N} Hz",
+  "tr": "Üreticinin verdiği sınır: {N} Hz",
+  "en": "The maker's figure: {N} Hz"
+ },
+ {
+  "id": "f4844979",
+  "key": "{N} Hz'de 3 dB kes",
+  "tr": "{N} Hz'de 3 dB kes",
+  "en": "Cut 3 dB at {N} Hz"
+ },
+ {
+  "id": "9c45e5e6",
+  "key": "Ekle",
+  "tr": "Ekle",
+  "en": "Add",
+  "note": "a button in the room test: add a correction for the frequency"
+ },
+ {
+  "id": "af4b62cb",
+  "key": "Geç",
+  "tr": "Geç",
+  "en": "Skip",
+  "note": "a button in the room test: skip this frequency"
+ },
+ {
+  "id": "89e25241",
+  "key": "İşaretlenen bir yer yok.",
+  "tr": "İşaretlenen bir yer yok.",
+  "en": "Nothing was marked."
+ },
+ {
+  "id": "ce81566e",
+  "key": "{N} Hz civarı ekolayzırla doldurulamaz; hoparlörleri ya da oturduğun yeri oynatmak işe yarar",
+  "tr": "{N} Hz civarı ekolayzırla doldurulamaz; hoparlörleri ya da oturduğun yeri oynatmak işe yarar",
+  "en": "Around {N} Hz cannot be filled by equalizing; moving the speakers or your seat can help"
+ },
+ {
+  "id": "3b996d06",
+  "key": "Ses çıkışı açılamadı",
+  "tr": "Ses çıkışı açılamadı",
+  "en": "The sound output could not be opened"
+ },
+ {
+  "id": "62511e87",
+  "key": "Giren ses",
+  "tr": "Giren ses",
+  "en": "Sound going in"
+ },
+ {
+  "id": "2be006cb",
+  "key": "Tonun yükselttiği",
+  "tr": "Tonun yükselttiği",
+  "en": "Raised by the tone"
+ },
+ {
+  "id": "a5c3bdb1",
+  "key": "Yeni sürüm hazır ({N}): yeniden başlat",
+  "tr": "Yeni sürüm hazır ({N}): yeniden başlat",
+  "en": "New version ready ({N}): restart"
+ },
+ {
+  "id": "7372bdcf",
+  "key": "Önceki kuruluma dön",
+  "tr": "Önceki kuruluma dön",
+  "en": "Go back to the previous setup"
+ },
+ {
+  "id": "1f0074d9",
+  "key": "Tepe",
+  "tr": "Tepe",
+  "en": "Peak",
+  "note": "filter type of an equalizer band: a peak (bell) around one frequency"
+ },
+ {
+  "id": "c57e5427",
+  "key": "Alçak raf",
+  "tr": "Alçak raf",
+  "en": "Low shelf",
+  "note": "filter type of an equalizer band: low shelf, lifts or cuts everything below a frequency"
+ },
+ {
+  "id": "d7ecf8e4",
+  "key": "Yüksek raf",
+  "tr": "Yüksek raf",
+  "en": "High shelf",
+  "note": "filter type of an equalizer band: high shelf, lifts or cuts everything above a frequency"
+ },
+ {
+  "id": "0e682923",
+  "key": "Alt kesme",
+  "tr": "Alt kesme",
+  "en": "High-pass",
+  "note": "filter type of an equalizer band: high-pass, cuts everything below a frequency"
+ },
+ {
+  "id": "23d26956",
+  "key": "Üst kesme",
+  "tr": "Üst kesme",
+  "en": "Low-pass",
+  "note": "filter type of an equalizer band: low-pass, cuts everything above a frequency"
+ },
+ {
+  "id": "26a92876",
+  "key": "Çıkış",
+  "tr": "Çıkış",
+  "en": "Output",
+  "note": "label of the output picker in the header, a small word before the name of the speakers or headphones"
+ },
+ {
+  "id": "d368f369",
+  "key": "{N} indiriliyor…",
+  "tr": "{N} indiriliyor…",
+  "en": "Fetching {N}…",
+  "note": "a line in the headphone menu: the correction for the headphones named {N} is being downloaded"
+ },
+ {
+  "id": "0d502066",
+  "key": "Düzeltme alınamadı. İnternet bağlantısını kontrol et",
+  "tr": "Düzeltme alınamadı. İnternet bağlantısını kontrol et",
+  "en": "The correction could not be fetched. Check the internet connection"
+ },
+ {
+  "id": "7aba7a74",
+  "key": "Liste indiriliyor…",
+  "tr": "Liste indiriliyor…",
+  "en": "Fetching the list…"
+ },
+ {
+  "id": "294b881f",
+  "key": "Liste alınamadı. İnternet bağlantısını kontrol et",
+  "tr": "Liste alınamadı. İnternet bağlantısını kontrol et",
+  "en": "The list could not be fetched. Check the internet connection"
+ },
+ {
+  "id": "7fa1a0c7",
+  "key": "Bulunamadı",
+  "tr": "Bulunamadı",
+  "en": "Not found",
+  "note": "a line in the headphone search menu: nothing matched the search"
+ },
+ {
+  "id": "59ab211e",
+  "key": "AutoEq (Jaakko Pasanen)",
+  "tr": "AutoEq (Jaakko Pasanen)",
+  "en": "AutoEq (Jaakko Pasanen)"
+ },
+ {
+  "id": "2c9931a6",
+  "key": "Ölçüm: {N}",
+  "tr": "Ölçüm: {N}",
+  "en": "Measured by {N}"
+ },
+ {
+  "id": "1e956822",
+  "key": "Düzeltme açık",
+  "tr": "Düzeltme açık",
+  "en": "Correction on",
+  "note": "a small switch button: the headphone correction is on"
+ },
+ {
+  "id": "4d41051d",
+  "key": "Düzeltme kapalı",
+  "tr": "Düzeltme kapalı",
+  "en": "Correction off",
+  "note": "a small switch button: the headphone correction is off"
+ },
+ {
+  "id": "a60aec5a",
+  "key": "Yapay zekâ bağlantısını kopyala",
+  "tr": "Yapay zekâ bağlantısını kopyala",
+  "en": "Copy the AI assistant connection"
+ },
+ {
+  "id": "04476729",
+  "key": "Kopyalandı: yapay zekâ uygulamanın MCP ayarına yapıştır",
+  "tr": "Kopyalandı: yapay zekâ uygulamanın MCP ayarına yapıştır",
+  "en": "Copied: paste it into your AI app's MCP settings"
+ },
+ {
+  "id": "ff37240a",
+  "key": "Ölçülen yanıtı göster",
+  "tr": "Ölçülen yanıtı göster",
+  "en": "Show the measured response"
+ },
+ {
+  "id": "f7caf93b",
+  "key": "Ölçülen yanıtı gizle",
+  "tr": "Ölçülen yanıtı gizle",
+  "en": "Hide the measured response"
+ },
+ {
+  "id": "8abab4e4",
+  "key": "Ölçülen yanıt (hedefe göre)",
+  "tr": "Ölçülen yanıt (hedefe göre)",
+  "en": "Measured response (against the target)"
+ },
+ {
+  "id": "3eb7c079",
+  "key": "Kulaklık ya da hoparlör ara",
+  "tr": "Kulaklık ya da hoparlör ara",
+  "en": "Search headphones or speakers"
+ },
+ {
+  "id": "e68a346a",
+  "key": "hoparlör",
+  "tr": "hoparlör",
+  "en": "speakers",
+  "note": "small tag on a search result: this entry is loudspeakers, not headphones"
+ },
+ {
+  "id": "12434298",
+  "key": "spinorama.org (CC BY-NC-SA 4.0)",
+  "tr": "spinorama.org (CC BY-NC-SA 4.0)",
+  "en": "spinorama.org (CC BY-NC-SA 4.0)"
+ },
+ {
+  "id": "79922f02",
+  "key": "Çıkış düzeltmesi",
+  "tr": "Çıkış düzeltmesi",
+  "en": "Output correction",
+  "note": "legend entry of the response graph: the line of the output's own correction"
+ },
+ {
+  "id": "602651c0",
+  "key": "Ses çıkışı bulunamadı",
+  "tr": "Ses çıkışı bulunamadı",
+  "en": "No sound output found"
+ },
+ {
+  "id": "d1c0968c",
+  "key": "Ton duyulmuyor: Equalizer APO {N} aygıtında kurulu değil",
+  "tr": "Ton duyulmuyor: Equalizer APO {N} aygıtında kurulu değil",
+  "en": "The tone is not heard: Equalizer APO is not installed on {N}"
+ },
+ {
+  "id": "cb540ada",
+  "key": "Bilgisayarı yeniden başlat: aygıt değişikliği ondan sonra geçerli olur",
+  "tr": "Bilgisayarı yeniden başlat: aygıt değişikliği ondan sonra geçerli olur",
+  "en": "Restart the computer: the device change takes effect after that"
+ },
+ {
+  "id": "7f9ed53e",
+  "key": "Çalışıyor: {N}",
+  "tr": "Çalışıyor: {N}",
+  "en": "Working: {N}",
+  "note": "engine chip in the header: Equalizer APO works on the device {N}"
+ },
+ {
+  "id": "38efaf47",
+  "key": "Windows sesi bu aygıttan çalıyor. Equalizer APO'yu ona da kur, sonra bilgisayarı yeniden başlat.",
+  "tr": "Windows sesi bu aygıttan çalıyor. Equalizer APO'yu ona da kur, sonra bilgisayarı yeniden başlat.",
+  "en": "Windows plays through this device. Install Equalizer APO on it as well, then restart the computer."
+ },
+ {
+  "id": "39fe8b7d",
+  "key": "Ses çıkışları",
+  "tr": "Ses çıkışları",
+  "en": "Sound outputs",
+  "note": "a small heading in the output menu above the list of sound devices"
+ },
+ {
+  "id": "3c29b41d",
+  "key": "şu an çalan",
+  "tr": "şu an çalan",
+  "en": "playing now",
+  "note": "small tag on a sound output in the list: the one Windows plays through right now"
+ },
+ {
+  "id": "48589b65",
+  "key": "Bağlı olmayan {N} aygıtta da kurulu",
+  "tr": "Bağlı olmayan {N} aygıtta da kurulu",
+  "en": "Also installed on {N} device(s) not plugged in"
+ },
+ {
+  "id": "bee1728b",
+  "key": "Yanan nokta: Equalizer APO o aygıtta kurulu",
+  "tr": "Yanan nokta: Equalizer APO o aygıtta kurulu",
+  "en": "A lit dot: Equalizer APO is installed on that device"
+ },
+ {
+  "id": "1aacfe4e",
+  "key": "Aygıt seçici açık: seçimi yapıp kapat",
+  "tr": "Aygıt seçici açık: seçimi yapıp kapat",
+  "en": "The device selector is open: choose, then close it"
+ },
+ {
+  "id": "cb2e3def",
+  "key": "Aygıtları seç",
+  "tr": "Aygıtları seç",
+  "en": "Choose devices",
+  "note": "a button: open Equalizer APO's device selector to choose the sound devices"
+ },
+ {
+  "id": "6e0837e4",
+  "key": "Yönetici izni ister. Değişiklik yeniden başlatınca geçerli olur.",
+  "tr": "Yönetici izni ister. Değişiklik yeniden başlatınca geçerli olur.",
+  "en": "Asks for administrator rights. The change takes effect after a restart."
+ },
+ {
+  "id": "28006964",
+  "key": "Aygıt seçici açılamadı: {N}",
+  "tr": "Aygıt seçici açılamadı: {N}",
+  "en": "The device selector could not be opened: {N}"
+ },
+ {
+  "id": "509ac81a",
+  "key": "Ayarını rustyeq yazıyor",
+  "tr": "Ayarını rustyeq yazıyor",
+  "en": "Its configuration is written by rustyeq"
+ },
+ {
+  "id": "9bd70792",
+  "key": "Ayarını şu an başka bir şey yazıyor (Peace ya da elle yazılmış bir ayar)",
+  "tr": "Ayarını şu an başka bir şey yazıyor (Peace ya da elle yazılmış bir ayar)",
+  "en": "Its configuration is written by something else now (Peace, or a hand-written one)"
+ },
+ {
+  "id": "ed926215",
+  "key": "Windows ile aynı",
+  "tr": "Windows ile aynı",
+  "en": "Same as Windows",
+  "note": "first line of the language menu: use the language Windows is set to"
+ }
+]

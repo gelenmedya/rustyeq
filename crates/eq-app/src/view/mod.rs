@@ -168,8 +168,8 @@ pub struct EqWindow {
     pub(crate) session: Option<crate::listening::Session>,
     pub(crate) player: Option<eq_win::TonePlayer>,
     pub(crate) menu: Option<Menu>,
-    /// Where the speaker and tone pickers are, for hanging their menus under them.
-    pub(crate) menu_anchor: [Rc<Cell<Bounds<Pixels>>>; 3],
+    /// Where the speaker and tone pickers and the language button are, for hanging their menus under them.
+    pub(crate) menu_anchor: [Rc<Cell<Bounds<Pixels>>>; 4],
     /// The output devices and which of them carry Equalizer APO, read now and then.
     pub(crate) outputs: eq_win::devices::Outputs,
     pub(crate) apo_version: Option<String>,

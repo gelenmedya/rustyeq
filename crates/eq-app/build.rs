@@ -27,6 +27,31 @@ fn collect(dir: &Path, keys: &mut Vec<String>) {
     }
 }
 
+/// `locales/<code>.json` (UI translations, `{"<id>": "text"}`) embedded as `LOCALES: &[(code, json)]`, sorted by code.
+/// Files starting with "_" are not locales. A static, not a const: a const would be written out again where it is used.
+fn locales(out: &Path) {
+    let dir = Path::new(env!("CARGO_MANIFEST_DIR")).join("locales");
+    println!("cargo:rerun-if-changed={}", dir.display());
+    let mut found: Vec<(String, PathBuf)> = std::fs::read_dir(&dir)
+        .into_iter()
+        .flatten()
+        .flatten()
+        .map(|e| e.path())
+        .filter(|p| p.extension().is_some_and(|x| x == "json"))
+        .filter_map(|p| {
+            let code = p.file_stem()?.to_str()?.to_string();
+            (!code.starts_with('_')).then_some((code, p))
+        })
+        .collect();
+    found.sort();
+    let mut text = String::from("pub static LOCALES: &[(&str, &str)] = &[\n");
+    for (code, path) in &found {
+        text += &format!("    ({code:?}, include_str!({:?})),\n", path.display().to_string());
+    }
+    text += "];\n";
+    std::fs::write(out.join("locales.rs"), text).unwrap();
+}
+
 /// The icon (id 1 is the one GPUI gives its windows) and the version block. The .rc is written next to a copy of the
 /// icon and names it by a relative path: the resource compiler does not read a path with non-ASCII letters in it.
 fn resources(out: &Path) {
@@ -78,5 +103,6 @@ fn main() {
     keys.dedup();
     let list: String = keys.iter().map(|k| format!("    {k:?},\n")).collect();
     std::fs::write(out.join("keys.rs"), format!("pub static ALL_KEYS: &[&str] = &[\n{list}];\n")).unwrap();
+    locales(&out);
     resources(&out);
 }
