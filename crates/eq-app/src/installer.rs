@@ -2,6 +2,7 @@
 //!
 //! The repository is private for now: without a public release feed the check finds nothing and says nothing.
 
+use std::path::Path;
 use std::sync::mpsc::Sender;
 
 use velopack::sources::GithubSource;
@@ -18,6 +19,25 @@ pub fn startup() {
     VelopackApp::build().run();
 }
 
+/// Whether `exe` is the copy that rustyfiles' add-on store unpacked: `...\rustyfiles-addons\rustyeq\<version>\rustyeq.exe`, or
+/// `...\addons\rustyeq\<version>\rustyeq.exe` for a test copy and the portable copy of rustyfiles (its `addons.rs`). Only the
+/// folders are looked at, never the file name: a plain `...\addons\rustyeq.exe` is not the store's.
+fn runs_as_addon(exe: &Path) -> bool {
+    let folders: Vec<String> = exe
+        .parent()
+        .into_iter()
+        .flat_map(|dir| dir.components())
+        .map(|c| c.as_os_str().to_string_lossy().to_ascii_lowercase())
+        .collect();
+    folders.windows(2).any(|pair| (pair[0] == "rustyfiles-addons" || pair[0] == "addons") && pair[1] == "rustyeq")
+}
+
+/// The store updates an add-on copy (a new version folder beside the old one), so it must not also update itself: two updaters
+/// would fight over one copy, and Velopack has no install to update here anyway.
+fn is_addon_copy() -> bool {
+    std::env::current_exe().is_ok_and(|exe| runs_as_addon(&exe))
+}
+
 fn manager() -> Option<UpdateManager> {
     UpdateManager::new(GithubSource::new(REPO, None, false), None, None).ok()
 }
@@ -25,6 +45,10 @@ fn manager() -> Option<UpdateManager> {
 /// Looks once for a newer release and downloads it. Sends the new version when it is ready to be started into.
 /// No network, no release, a private repository, a copy that was not installed: all end quietly.
 pub fn check_in_background(ready: Sender<String>) {
+    // no check means no version is ever sent, so the window's "restart into the new version" button never appears either
+    if is_addon_copy() {
+        return;
+    }
     let spawned = std::thread::Builder::new().name("rustyeq-update".into()).spawn(move || {
         std::thread::sleep(CHECK_AFTER);
         let Some(um) = manager() else { return };
@@ -64,6 +88,23 @@ mod tests {
     fn the_release_feed_answers() {
         let um = manager().expect("an update manager needs an installed copy of the app");
         println!("{:?}", um.check_for_updates().map(|c| matches!(c, UpdateCheck::UpdateAvailable(_))));
+    }
+
+    #[test]
+    fn the_stores_two_layouts_are_add_on_copies() {
+        assert!(runs_as_addon(Path::new(r"C:\Users\u\AppData\Local\rustyfiles-addons\rustyeq\0.2.0\rustyeq.exe")));
+        assert!(runs_as_addon(Path::new(r"C:\Users\u\AppData\Local\Test\addons\rustyeq\0.2.0\rustyeq.exe")));
+    }
+
+    #[test]
+    fn other_places_are_not() {
+        // the Velopack install
+        assert!(!runs_as_addon(Path::new(r"C:\Users\u\AppData\Local\rustyeq\current\rustyeq.exe")));
+        // the word only in the file name
+        assert!(!runs_as_addon(Path::new(r"C:\Users\u\AppData\Local\rustyfiles-addons\rustyeq.exe")));
+        assert!(!runs_as_addon(Path::new(r"C:\tools\addons\rustyeq.exe")));
+        // another add-on's folder
+        assert!(!runs_as_addon(Path::new(r"C:\Users\u\AppData\Local\rustyfiles-addons\hypertask\0.1.0\rustyeq.exe")));
     }
 
     #[test]
