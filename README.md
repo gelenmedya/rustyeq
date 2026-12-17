@@ -33,6 +33,8 @@ Windows'un tamamı için sade bir ton ayarı: bas, tiz, genişlik ve eğri üzer
 
 Windows 10 ya da 11 gerekir. Uygulama kendini GitHub'daki sürümlerden günceller.
 
+**rustyfiles'ın eklenti mağazasından:** Ayarlar > Eklentiler'den rustyeq'yu kurabilirsin. Önce Equalizer APO'yu yukarıdaki gibi kurman gerekir; eklenti onu kurmaz. Bu kopyayı mağaza günceller, rustyeq kendi güncelleme denetimini yapmaz. Ton ve Equalizer APO adımları (3 ve 4) aynıdır.
+
 ## Yapay zekâ ile kullanım (MCP)
 
 `rustyeq.exe --mcp`, [Model Context Protocol](https://modelcontextprotocol.io) sunucusu olarak çalışır; pencere açık olmak
@@ -113,6 +115,8 @@ Install Equalizer APO for your output device, then run `rustyeq-win-Setup.exe` f
 [latest release](https://github.com/gelenmedya/rustyeq/releases/latest) (unsigned: "More info" → "Run anyway"), open
 rustyeq and press **Tonu aç**. Your previous Equalizer APO configuration is kept as `config.rustyeq-backup.txt` and can
 be put back from the tone menu. The interface is in Turkish and English and follows Windows' language.
+
+From rustyfiles' add-on store: install rustyeq under Settings > Add-ons. Equalizer APO has to be installed first (as above); the add-on does not install it. The store updates this copy, and rustyeq does not check for updates on its own. Opening it and pressing **Tonu aç** works the same.
 
 It records nothing and sends nothing. It reaches the network for two things only: the update check, and the lists and files of
 AutoEq and spinorama when you search for what you listen on. MIT licensed; third-party credits are listed above.
