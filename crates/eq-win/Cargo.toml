@@ -1,0 +1,15 @@
+[package]
+name = "eq-win"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[dependencies]
+eq-core.workspace = true
+anyhow.workspace = true
+windows.workspace = true
+windows-registry = "0.6"
+
+[dev-dependencies]
+tempfile = "3"

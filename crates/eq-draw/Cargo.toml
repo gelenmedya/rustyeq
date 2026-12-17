@@ -1,0 +1,13 @@
+[package]
+name = "eq-draw"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[dependencies]
+eq-core.workspace = true
+tiny-skia.workspace = true
+
+[dev-dependencies]
+ico = "0.4"
