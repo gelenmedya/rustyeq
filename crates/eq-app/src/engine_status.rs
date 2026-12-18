@@ -3,6 +3,7 @@
 use eq_win::devices::{Coverage, Outputs};
 
 use crate::model::Engine;
+use crate::own_engine::Heard;
 use crate::t;
 
 #[derive(Clone, Copy, Debug, PartialEq)]
@@ -23,9 +24,23 @@ pub struct Status {
 
 /// The one sentence that matters most, first match wins: no engine, no device to play through, the device has no
 /// Equalizer APO, a device change waits for a restart, the config cannot be written, the config is someone else's.
-pub fn status(engine: &Engine, outputs: &Outputs, restart: bool) -> Status {
+///
+/// rustyeq's own engine comes first: when it is on the device that plays, it is what is heard (`own` is its state there).
+pub fn status(engine: &Engine, outputs: &Outputs, restart: bool, own: &Heard, own_in_use: bool) -> Status {
     let name = outputs.default_device().map(|d| d.name.clone()).unwrap_or_default();
+    let own_line = match own {
+        Heard::Yes { .. } => Some((Level::Good, t!("Çalışıyor, rustyeq motoruyla: {N}").replace("{N}", &name))),
+        Heard::Waiting => Some((Level::Warn, t!("rustyeq motoru kurulu; bir ses çalınca başlar").to_owned())),
+        Heard::BadTone(_) => Some((Level::Bad, t!("rustyeq motoru tonu okuyamadı").to_owned())),
+        Heard::Displaced => Some((Level::Bad, t!("rustyeq motorunun yerini başka bir efekt aldı: yeniden kur").to_owned())),
+        Heard::Protected => Some((Level::Bad, t!("Windows rustyeq motorunu yüklemiyor: korumalı ses açık").to_owned())),
+        Heard::NotInstalled => None,
+    };
+    if let Some((level, headline)) = own_line {
+        return Status { level, headline };
+    }
     let (level, headline) = match (engine, outputs.coverage()) {
+        (Engine::Missing, _) if own_in_use => (Level::Bad, t!("Ton duyulmuyor: rustyeq motoru {N} aygıtında kurulu değil").replace("{N}", &name)),
         (Engine::Missing, _) => (Level::Bad, t!("Equalizer APO kurulu değil").to_owned()),
         (_, Coverage::NoDefault) => (Level::Warn, t!("Ses çıkışı bulunamadı").to_owned()),
         (_, Coverage::NotCovered) => (Level::Bad, t!("Ton duyulmuyor: Equalizer APO {N} aygıtında kurulu değil").replace("{N}", &name)),
@@ -51,26 +66,38 @@ mod tests {
     #[test]
     fn the_tone_not_being_heard_outranks_everything_but_a_missing_engine() {
         let _tr = crate::i18n::test_language("tr");
-        let s = status(&Engine::Ready, &outputs(false), true);
+        let s = status(&Engine::Ready, &outputs(false), true, &Heard::NotInstalled, false);
         assert_eq!((s.level, s.headline.as_str()), (Level::Bad, "Ton duyulmuyor: Equalizer APO Analogue 1/2 (Audient iD4) aygıtında kurulu değil"));
-        assert_eq!(status(&Engine::NotOurs, &outputs(false), false).level, Level::Bad);
-        assert_eq!(status(&Engine::Missing, &outputs(false), false).headline, "Equalizer APO kurulu değil");
+        assert_eq!(status(&Engine::NotOurs, &outputs(false), false, &Heard::NotInstalled, false).level, Level::Bad);
+        assert_eq!(status(&Engine::Missing, &outputs(false), false, &Heard::NotInstalled, false).headline, "Equalizer APO kurulu değil");
     }
 
     #[test]
     fn a_device_change_waits_for_a_restart_before_anything_is_called_working() {
         let _tr = crate::i18n::test_language("tr");
-        assert_eq!(status(&Engine::Ready, &outputs(true), true).level, Level::Warn);
-        let fine = status(&Engine::Ready, &outputs(true), false);
+        assert_eq!(status(&Engine::Ready, &outputs(true), true, &Heard::NotInstalled, false).level, Level::Warn);
+        let fine = status(&Engine::Ready, &outputs(true), false, &Heard::NotInstalled, false);
         assert_eq!((fine.level, fine.headline.as_str()), (Level::Good, "Çalışıyor: Analogue 1/2 (Audient iD4)"));
+    }
+
+    #[test]
+    fn the_own_engine_on_the_playing_device_is_what_is_heard() {
+        let _tr = crate::i18n::test_language("tr");
+        let yes = Heard::Yes { rate: 48000, channels: 2 };
+        // Equalizer APO missing and not on the device: neither matters when the own engine plays
+        let s = status(&Engine::Missing, &outputs(false), false, &yes, true);
+        assert_eq!((s.level, s.headline.as_str()), (Level::Good, "Çalışıyor, rustyeq motoruyla: Analogue 1/2 (Audient iD4)"));
+        assert_eq!(status(&Engine::Ready, &outputs(true), false, &Heard::Displaced, true).level, Level::Bad);
+        let elsewhere = status(&Engine::Missing, &outputs(false), false, &Heard::NotInstalled, true);
+        assert_eq!(elsewhere.headline, "Ton duyulmuyor: rustyeq motoru Analogue 1/2 (Audient iD4) aygıtında kurulu değil");
     }
 
     #[test]
     fn the_config_comes_after_the_device() {
         let _tr = crate::i18n::test_language("tr");
-        assert_eq!(status(&Engine::NotOurs, &outputs(true), false), Status { level: Level::Warn, headline: "rustyeq henüz devrede değil".into() });
-        assert_eq!(status(&Engine::WriteFailed("x".into()), &outputs(true), false).level, Level::Bad);
+        assert_eq!(status(&Engine::NotOurs, &outputs(true), false, &Heard::NotInstalled, false), Status { level: Level::Warn, headline: "rustyeq henüz devrede değil".into() });
+        assert_eq!(status(&Engine::WriteFailed("x".into()), &outputs(true), false, &Heard::NotInstalled, false).level, Level::Bad);
         let nothing = Outputs::default();
-        assert_eq!(status(&Engine::Ready, &nothing, false).headline, "Ses çıkışı bulunamadı");
+        assert_eq!(status(&Engine::Ready, &nothing, false, &Heard::NotInstalled, false).headline, "Ses çıkışı bulunamadı");
     }
 }

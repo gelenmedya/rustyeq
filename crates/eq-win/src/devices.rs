@@ -224,29 +224,38 @@ pub fn apo_version() -> Option<String> {
 /// Opens Equalizer APO's device selector as administrator (Windows asks the person first) and waits until it is
 /// closed. An error when it could not be opened, or the person said no.
 pub fn run_device_selector(exe: &Path) -> Result<(), String> {
+    run_elevated(exe, "").map(|_| ())
+}
+
+/// Runs `exe` with `params` as administrator (Windows asks the user first) and waits for it. Returns its exit code.
+pub fn run_elevated(exe: &Path, params: &str) -> Result<u32, String> {
     use windows::Win32::System::Com::{COINIT_APARTMENTTHREADED, CoInitializeEx};
     use windows::Win32::System::Threading::{INFINITE, WaitForSingleObject};
     use windows::Win32::UI::Shell::{SEE_MASK_NOASYNC, SEE_MASK_NOCLOSEPROCESS, SHELLEXECUTEINFOW, ShellExecuteExW};
     use windows::Win32::UI::WindowsAndMessaging::SW_SHOWNORMAL;
     let file = HSTRING::from(exe.as_os_str());
     let verb = HSTRING::from("runas");
+    let params = HSTRING::from(params);
     let mut info = SHELLEXECUTEINFOW {
         cbSize: std::mem::size_of::<SHELLEXECUTEINFOW>() as u32,
         fMask: SEE_MASK_NOCLOSEPROCESS | SEE_MASK_NOASYNC,
         lpVerb: PCWSTR(verb.as_ptr()),
         lpFile: PCWSTR(file.as_ptr()),
+        lpParameters: PCWSTR(params.as_ptr()),
         nShow: SW_SHOWNORMAL.0,
         ..Default::default()
     };
     unsafe {
         let _ = CoInitializeEx(None, COINIT_APARTMENTTHREADED);
         ShellExecuteExW(&mut info).map_err(|e| e.message())?;
+        let mut code = 0u32;
         if !info.hProcess.is_invalid() {
             WaitForSingleObject(info.hProcess, INFINITE);
+            let _ = windows::Win32::System::Threading::GetExitCodeProcess(info.hProcess, &mut code);
             let _ = CloseHandle(info.hProcess);
         }
+        Ok(code)
     }
-    Ok(())
 }
 
 #[cfg(test)]

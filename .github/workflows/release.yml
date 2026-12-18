@@ -39,13 +39,15 @@ jobs:
           $crate = (Select-String -Path Cargo.toml -Pattern '^version = "(.+)"' | Select-Object -First 1).Matches[0].Groups[1].Value
           if ($v -ne $crate) { throw "tag $v but Cargo.toml says $crate" }
       - name: Build
-        run: cargo build --release --locked -p eq-app --target ${{ matrix.target }}
+        run: |
+          cargo build --release --locked -p eq-app --target ${{ matrix.target }}
+          cargo build --profile engine --locked -p eq-apo --target ${{ matrix.target }}
       - name: Zip
         shell: pwsh
         run: |
           $v = '${{ github.ref_name }}'.TrimStart('v')
           New-Item -ItemType Directory pack | Out-Null
-          Copy-Item target/${{ matrix.target }}/release/rustyeq.exe, LICENSE, README.md pack
+          Copy-Item target/${{ matrix.target }}/release/rustyeq.exe, target/${{ matrix.target }}/engine/rustyeq_apo.dll, LICENSE, README.md pack
           $zip = "rustyeq-$v-${{ matrix.arch }}.zip"
           Compress-Archive -Path pack/* -DestinationPath $zip
           (Get-FileHash $zip -Algorithm SHA256).Hash.ToLower() + "  $zip" | Out-File -Encoding ascii "$zip.sha256"

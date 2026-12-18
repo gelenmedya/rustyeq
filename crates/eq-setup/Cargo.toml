@@ -8,4 +8,4 @@ publish.workspace = true
 # Where the rustyeq engine lives on a PC (ids, folders, registry layout), and putting it on an output device and taking it
 # off again. Installing needs administrator rights; reading the layout does not.
 [dependencies]
-windows.workspace = true
+windows = { workspace = true, features = ["Win32_Security_Authorization", "Win32_System_Services"] }

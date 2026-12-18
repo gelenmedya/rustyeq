@@ -10,6 +10,7 @@ pub mod installer;
 pub mod mcp;
 pub mod listening;
 pub mod model;
+pub mod own_engine;
 pub mod settings;
 pub mod tones;
 pub mod view;
@@ -28,6 +29,11 @@ pub fn main() {
     if std::env::args().any(|a| a == "--mcp") {
         mcp::run();
         return;
+    }
+    // asked, as administrator, to put rustyeq's own engine on a device or take it off: do it and leave
+    let args: Vec<String> = std::env::args().skip(1).collect();
+    if args.first().is_some_and(|a| a == "--engine") {
+        std::process::exit(own_engine::cli(&args[1..]));
     }
     gpui_kit::application().with_assets(gpui_kit::assets::AllAssets).run(move |cx| {
         gpui_kit::init(cx);

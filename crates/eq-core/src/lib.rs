@@ -3,6 +3,7 @@
 pub mod autoeq;
 pub mod chain;
 pub mod config;
+pub mod engine;
 pub mod filter;
 pub mod hearing;
 pub mod motion;

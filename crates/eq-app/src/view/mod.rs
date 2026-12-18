@@ -172,6 +172,11 @@ pub struct EqWindow {
     pub(crate) menu_anchor: [Rc<Cell<Bounds<Pixels>>>; 4],
     /// The output devices and which of them carry Equalizer APO, read now and then.
     pub(crate) outputs: eq_win::devices::Outputs,
+    /// rustyeq's own engine: where it is installed and what it says it is doing.
+    pub(crate) own: eq_setup::EngineStatus,
+    /// Its installer is running as administrator, or failed with this.
+    pub(crate) own_busy: bool,
+    pub(crate) own_error: Option<String>,
     pub(crate) apo_version: Option<String>,
     /// Equalizer APO's device selector is open (the window waits for it to close), or could not be opened.
     pub(crate) selector_open: bool,
@@ -219,7 +224,12 @@ impl EqWindow {
             None => Apo::find(),
         };
         let engine = engine_of(apo.as_ref());
-        let model = Model::new(cx.global::<Settings>(), engine.clone(), output_sample_rate());
+        let mut model = Model::new(cx.global::<Settings>(), engine.clone(), output_sample_rate());
+        let own = crate::own_engine::status();
+        model.own_engine = crate::own_engine::in_use(&own);
+        if model.own_engine {
+            model.mark_dirty(); // a test the last run never finished may have left the engine flat
+        }
         // a test the last run never finished left the engine flat: the tone goes back before anything else
         if let (Engine::Ready, Some(apo)) = (&engine, &apo) {
             crate::listening::recover(apo, &model);
@@ -230,11 +240,16 @@ impl EqWindow {
         cx.spawn(async move |this, cx| {
             for tick in 0u64.. {
                 cx.background_executor().timer(Duration::from_millis(700)).await;
-                let fresh = if tick % 4 == 3 { Some(cx.background_executor().spawn(async { eq_win::devices::outputs() }).await) } else { None };
+                let fresh = if tick % 4 == 3 {
+                    Some(cx.background_executor().spawn(async { (eq_win::devices::outputs(), crate::own_engine::status()) }).await)
+                } else {
+                    None
+                };
                 let alive = this.update(cx, |v: &mut Self, cx| {
                     v.reread_settings(cx);
-                    if let Some(outputs) = fresh {
+                    if let Some((outputs, own)) = fresh {
                         v.take_outputs(outputs, cx);
+                        v.take_own(own, cx);
                     }
                 });
                 if alive.is_err() {
@@ -291,6 +306,9 @@ impl EqWindow {
             active_knob: None,
             banner_closed: false,
             outputs: eq_win::devices::outputs(),
+            own,
+            own_busy: false,
+            own_error: None,
             apo_version: eq_win::devices::apo_version(),
             selector_open: false,
             selector_error: None,
@@ -364,10 +382,18 @@ impl EqWindow {
             return; // the engine holds a flat tone for the test; the user's tone goes back when it ends
         }
         let now_ms = self.started.elapsed().as_millis() as u64;
-        let (Some(text), Some(apo)) = (self.model.text_to_write(now_ms), &self.apo) else { return };
-        if let Err(e) = apo.write_tone(&text) {
+        let Some(text) = self.model.text_to_write(now_ms) else { return };
+        if self.model.engine == Engine::Ready
+            && let Some(apo) = &self.apo
+            && let Err(e) = apo.write_tone(&text)
+        {
             log::warn!("the tone could not be written: {e}");
             self.model.engine = Engine::WriteFailed(e.to_string());
+        }
+        if self.model.own_engine
+            && let Err(e) = crate::own_engine::write_program(&self.model.program())
+        {
+            log::warn!("the engine's tone could not be written: {e}");
         }
         self.save_settings();
     }

@@ -14,5 +14,13 @@ crate-type = ["cdylib", "rlib"]
 [dependencies]
 eq-dsp.workspace = true
 eq-setup.workspace = true
-windows.workspace = true
 windows-core = "0.62"
+
+[dependencies.windows]
+workspace = true
+features = [
+    "Win32_Media_Multimedia",
+    "Win32_Storage_FileSystem",
+    "Win32_System_LibraryLoader",
+    "Win32_UI_Shell_PropertiesSystem",
+]

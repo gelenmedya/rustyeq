@@ -74,6 +74,11 @@ impl EqWindow {
         {
             log::warn!("the flat tone for the test could not be written: {e}");
         }
+        if self.model.own_engine
+            && let Err(e) = crate::own_engine::write_program(&eq_dsp::Program::flat())
+        {
+            log::warn!("the flat tone for the test could not be written for the engine: {e}");
+        }
         let session = Session::start(which);
         self.player = Some(player);
         self.play(session.tone());
@@ -86,6 +91,12 @@ impl EqWindow {
     fn stop_test(&mut self) -> Option<Session> {
         let session = self.session.take();
         self.player = None;
+        if session.is_some()
+            && self.model.own_engine
+            && let Err(e) = crate::own_engine::write_program(&self.model.program())
+        {
+            log::warn!("the tone could not be put back for the engine after the test: {e}");
+        }
         if session.is_some()
             && let (Engine::Ready, Some(apo)) = (&self.model.engine, &self.apo)
             && let Err(e) = apo.end_test(&self.model.text())

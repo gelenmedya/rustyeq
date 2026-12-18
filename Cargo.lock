@@ -1545,6 +1545,8 @@ dependencies = [
  "env_logger",
  "eq-core",
  "eq-draw",
+ "eq-dsp",
+ "eq-setup",
  "eq-win",
  "gpui-kit",
  "gpui-pre-windows",
@@ -1564,6 +1566,7 @@ dependencies = [
 name = "eq-core"
 version = "0.2.0"
 dependencies = [
+ "eq-dsp",
  "serde",
  "toml 0.9.12+spec-1.1.0",
 ]

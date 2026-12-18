@@ -73,3 +73,9 @@ incremental = true
 velopack = { path = "vendor/velopack" }
 # the owner's fork of GPUI's Windows layer, see its FORK.md
 gpui-pre-windows = { git = "https://github.com/gelenmedya/gpui-pre-windows", rev = "3386e2b5a2c5a85763387885d1ac9756989dc672" }
+
+# The engine DLL runs inside audiodg.exe: a panic must be caught and turned into a pass-through, not abort the process
+# that plays every sound on the PC. Build it with `cargo build -p eq-apo --profile engine`.
+[profile.engine]
+inherits = "release"
+panic = "unwind"

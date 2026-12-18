@@ -23,7 +23,14 @@ What it does better than Equalizer APO 1.4.2:
 | `eq-dsp` | The sound path, no Windows: the tone file format (`program`), filter design (`design`), the real-time engine (`engine`). |
 | `eq-setup` | Where the engine lives (`layout`: COM id, folders, registry keys) and installing it on devices (`install`, administrator). |
 | `eq-apo` | The DLL (`rustyeq_apo.dll`): COM class, format negotiation, the audio-thread entry, the tone watcher, the status file. |
-| `eq-core`, `eq-app` | Turn a tone into a `Program`, write `tone.txt`, run the installer elevated, read the status files. |
+| `eq-core`, `eq-app` | Turn a tone into a `Program` (`eq_core::engine`), write `tone.txt`, run the installer elevated (`rustyeq.exe --engine install\|uninstall {endpoint-guid}`), read the status files. |
+
+Build the DLL with `cargo build -p eq-apo --profile engine`: the workspace's release profile aborts on a panic, and inside
+audiodg that would take every sound on the PC down; the `engine` profile unwinds, so the guards can catch it.
+
+Measured (release, this machine, 480-frame buffers): 39 ns a frame for 2 channels and 10 filters, 326 ns for 8 channels
+and 32 filters (1.6 % of the buffer's time); double that while a crossfade runs. The DLL is about 420 KB with no
+dependency beyond Windows' own system DLLs.
 
 ## The tone file
 
@@ -56,8 +63,11 @@ side PK 450 6 0.8
   midpoint, a peak's its centre, a pass's its corner; `A = 10^(dB/40)`, `alpha = sin(w)/(2Q)`, shelves with
   `2 sqrt(A) alpha`). Must agree with eq-core to 1e-9 so the curve the app draws is the sound that is heard.
 - `Matched`: Martin Vicanek, "Matched Second Order Digital Filters" (2016): peak, low and high shelf, high-pass and
-  low-pass matched to the analog prototype's magnitude at DC, at the centre and at Nyquist. Below fs/8 it agrees with
-  `Cookbook` within 0.1 dB; at 16 kHz at 44.1 kHz a +6 dB peak of Q 1 must stay within 0.5 dB of the analog response.
+  low-pass matched to the analog prototype's magnitude at DC, at the centre and at Nyquist (the paper covers the peak and
+  the passes; the shelves use the same recipe on RBJ's analog shelves). Where the closed form still strays more than 0.1
+  dB (a wide peak or a shelf near Nyquist), the pole pair is polished by a small bounded search on the control thread.
+  Below fs/8 peaks and shelves agree with `Cookbook` within 0.1 dB; at 16 kHz at 44.1 kHz a +6 dB peak of Q 1 stays within
+  0.5 dB of the analog response (0.3 dB measured).
 - A frequency at or above 0.499 fs: peaks and shelves become identity (a high shelf above Nyquist would otherwise do
   nothing audible anyway), a high-pass becomes identity, a low-pass becomes identity. Non-finite input: identity.
 
@@ -66,7 +76,7 @@ side PK 450 6 0.8
 `engine(rate, channels, lfe, max_frames) -> (Engine, Control)`.
 
 - Order per frame: preamp on every channel (LFE included); then `pre` then `main` on every channel except the LFE; then,
-  if there are at least two channels, mid = (L+R)/2, side = (L-R)/2 of channels 0 and 1, `side` filters on the side
+  if there are at least two channels and neither channel 0 nor 1 is the LFE, mid = (L+R)/2, side = (L-R)/2 of channels 0 and 1, `side` filters on the side
   signal, L = mid+side, R = mid-side. Mono: `side` is skipped.
 - `Bypass`: the preamp only. `Flat`: nothing, the buffer is left bit-identical. `Delta`: output = (preamp, then
   filters) minus (preamp alone), with the filters' state kept running.
@@ -103,7 +113,8 @@ side PK 450 6 0.8
   of its folder (plus a 2 s timeout as a safety net), debounced 20 ms, and calls `Control::set`. `UnlockForProcess`
   stops the thread (an event) and drops the engine.
 - `APOProcess`: runs the chain first if any (in place), then the engine in place on the output buffer;
-  `BUFFER_SILENT` input is passed on silent without running the filters unless a fade or delta is running; sets
+  `BUFFER_SILENT` input is passed on silent without running the filters unless a fade or delta is running (the filters'
+  memory is cleared once at the start of such silence, so an old tail does not sound when the sound comes back); sets
   `u32ValidFrameCount` and `u32BufferFlags`. No allocation, lock or system call.
 - `GetLatency`: 0 plus the chain's.
 - Every exported function and COM method runs inside `catch_unwind`; on a panic the instance turns into a pass-through

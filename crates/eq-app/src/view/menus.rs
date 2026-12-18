@@ -247,6 +247,7 @@ fn engine_rows(view: &mut EqWindow, cx: &mut Context<EqWindow>) -> Div {
     if not_covered {
         list = list.child(note(t!("Windows sesi bu aygıttan çalıyor. Equalizer APO'yu ona da kur, sonra bilgisayarı yeniden başlat.").to_owned()).pb(px(6.)));
     }
+    list = own_engine_rows(view, list, cx);
     if view.model.engine == crate::model::Engine::Missing {
         return list;
     }
@@ -309,6 +310,42 @@ fn engine_rows(view: &mut EqWindow, cx: &mut Context<EqWindow>) -> Div {
             v.close_menu(window, cx);
         })))
     })
+}
+
+/// rustyeq's own engine on the device that plays: what it is doing there, and putting it on or taking it off.
+fn own_engine_rows(view: &mut EqWindow, list: Div, cx: &mut Context<EqWindow>) -> Div {
+    use crate::own_engine::Heard;
+    let note = |text: String| div().px(px(12.)).text_size(px(12.5)).text_color(rgba(ASH_DIM)).child(text);
+    let heard = view.own_heard();
+    let installed = heard != Heard::NotInstalled;
+    let mut list = list.child(rule()).child(note(t!("rustyeq motoru (deneysel)").to_owned()).pt(px(4.)).pb(px(2.)));
+    let says = match &heard {
+        Heard::Yes { rate, channels } => t!("Bu aygıtta çalışıyor: {R} Hz, {C} kanal").replace("{R}", &rate.to_string()).replace("{C}", &channels.to_string()),
+        Heard::Waiting => t!("Bu aygıtta kurulu; bir ses çalınca başlar").to_owned(),
+        Heard::BadTone(line) => format!("{}: {line}", t!("Ton dosyasında okunamayan satır")),
+        Heard::Displaced => t!("Kurulmuştu, ama yerinde artık başka bir efekt var").to_owned(),
+        Heard::Protected => t!("Windows'un korumalı sesi açık: imzasız efektler yüklenmiyor").to_owned(),
+        Heard::NotInstalled => t!("Equalizer APO'nun yerine rustyeq'nun kendi motoru: gecikme eklemez, ton değişirken tık yapmaz").to_owned(),
+    };
+    list = list.child(note(says).pb(px(4.)));
+    let row = h_flex().px(px(12.)).py(px(6.)).gap(px(10.)).items_center();
+    let row = if view.own_busy {
+        row.child(note(t!("Kuruluyor: Windows izin isteyecek").to_owned()).px(px(0.)))
+    } else if installed {
+        row.child(small("own-engine-remove", t!("Bu aygıttan kaldır"), false).px(px(16.)).py(px(8.)).on_click(cx.listener(|v, _, _, cx| v.set_up_own_engine(false, cx))))
+            .when(heard == Heard::Displaced, |r| r.child(small("own-engine-reinstall", t!("Yeniden kur"), true).px(px(16.)).py(px(8.)).on_click(cx.listener(|v, _, _, cx| v.set_up_own_engine(true, cx)))))
+    } else if crate::own_engine::dll_beside_exe().is_some() {
+        let primary = view.model.engine == crate::model::Engine::Missing;
+        row.child(small("own-engine-install", t!("Bu aygıta kur"), primary).px(px(16.)).py(px(8.)).on_click(cx.listener(|v, _, _, cx| v.set_up_own_engine(true, cx))))
+            .child(div().flex_1().min_w_0().text_size(px(12.5)).text_color(rgba(ASH_DIM)).child(t!("Yönetici izni ister. Windows sesi bir an kesilir.")))
+    } else {
+        row.child(note(t!("Bu kopyada motor dosyası yok").to_owned()).px(px(0.)))
+    };
+    list = list.child(row);
+    if let Some(e) = &view.own_error {
+        list = list.child(note(format!("{}: {e}", t!("Olmadı"))).pb(px(4.)));
+    }
+    list
 }
 
 /// The language menu: "same as Windows", then every language there is a file for, by its own name. Many lines, so it scrolls.

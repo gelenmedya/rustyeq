@@ -738,5 +738,127 @@
   "tr": "Windows ile aynı",
   "en": "Same as Windows",
   "note": "first line of the language menu: use the language Windows is set to"
+ },
+ {
+  "id": "840957f7",
+  "key": "Çalışıyor, rustyeq motoruyla: {N}",
+  "tr": "Çalışıyor, rustyeq motoruyla: {N}",
+  "en": "Working, with rustyeq's engine: {N}"
+ },
+ {
+  "id": "db6aaa3d",
+  "key": "rustyeq motoru kurulu; bir ses çalınca başlar",
+  "tr": "rustyeq motoru kurulu; bir ses çalınca başlar",
+  "en": "rustyeq's engine is installed; it starts when something plays"
+ },
+ {
+  "id": "5c573474",
+  "key": "rustyeq motoru tonu okuyamadı",
+  "tr": "rustyeq motoru tonu okuyamadı",
+  "en": "rustyeq's engine could not read the tone"
+ },
+ {
+  "id": "beeb1b30",
+  "key": "rustyeq motorunun yerini başka bir efekt aldı: yeniden kur",
+  "tr": "rustyeq motorunun yerini başka bir efekt aldı: yeniden kur",
+  "en": "Another effect took the place of rustyeq's engine: install it again"
+ },
+ {
+  "id": "ac980df2",
+  "key": "Windows rustyeq motorunu yüklemiyor: korumalı ses açık",
+  "tr": "Windows rustyeq motorunu yüklemiyor: korumalı ses açık",
+  "en": "Windows does not load rustyeq's engine: protected audio is on"
+ },
+ {
+  "id": "796c8c71",
+  "key": "Ton duyulmuyor: rustyeq motoru {N} aygıtında kurulu değil",
+  "tr": "Ton duyulmuyor: rustyeq motoru {N} aygıtında kurulu değil",
+  "en": "The tone is not heard: rustyeq's engine is not installed on {N}"
+ },
+ {
+  "id": "d343bf06",
+  "key": "rustyeq motoru (deneysel)",
+  "tr": "rustyeq motoru (deneysel)",
+  "en": "rustyeq's engine (experimental)"
+ },
+ {
+  "id": "b7bb8e86",
+  "key": "Bu aygıtta çalışıyor: {R} Hz, {C} kanal",
+  "tr": "Bu aygıtta çalışıyor: {R} Hz, {C} kanal",
+  "en": "Running on this device: {R} Hz, {C} channels"
+ },
+ {
+  "id": "3168469e",
+  "key": "Bu aygıtta kurulu; bir ses çalınca başlar",
+  "tr": "Bu aygıtta kurulu; bir ses çalınca başlar",
+  "en": "Installed on this device; it starts when something plays"
+ },
+ {
+  "id": "25f4bd4c",
+  "key": "Ton dosyasında okunamayan satır",
+  "tr": "Ton dosyasında okunamayan satır",
+  "en": "A line of the tone file it could not read"
+ },
+ {
+  "id": "ce5a3683",
+  "key": "Kurulmuştu, ama yerinde artık başka bir efekt var",
+  "tr": "Kurulmuştu, ama yerinde artık başka bir efekt var",
+  "en": "It was installed, but another effect is in its place now"
+ },
+ {
+  "id": "4ad4e67a",
+  "key": "Windows'un korumalı sesi açık: imzasız efektler yüklenmiyor",
+  "tr": "Windows'un korumalı sesi açık: imzasız efektler yüklenmiyor",
+  "en": "Windows' protected audio is on: unsigned effects are not loaded"
+ },
+ {
+  "id": "acd9ed72",
+  "key": "Equalizer APO'nun yerine rustyeq'nun kendi motoru: gecikme eklemez, ton değişirken tık yapmaz",
+  "tr": "Equalizer APO'nun yerine rustyeq'nun kendi motoru: gecikme eklemez, ton değişirken tık yapmaz",
+  "en": "rustyeq's own engine in place of Equalizer APO: no added latency, no click when the tone changes"
+ },
+ {
+  "id": "38a6a88c",
+  "key": "Kuruluyor: Windows izin isteyecek",
+  "tr": "Kuruluyor: Windows izin isteyecek",
+  "en": "Installing: Windows will ask for permission"
+ },
+ {
+  "id": "e6e4788c",
+  "key": "Bu aygıttan kaldır",
+  "tr": "Bu aygıttan kaldır",
+  "en": "Remove from this device"
+ },
+ {
+  "id": "612dbd57",
+  "key": "Yeniden kur",
+  "tr": "Yeniden kur",
+  "en": "Install again",
+  "note": "button: install rustyeq's audio engine on the output device again, after something else replaced it"
+ },
+ {
+  "id": "2d8aa0d1",
+  "key": "Bu aygıta kur",
+  "tr": "Bu aygıta kur",
+  "en": "Install on this device"
+ },
+ {
+  "id": "3b330bb2",
+  "key": "Yönetici izni ister. Windows sesi bir an kesilir.",
+  "tr": "Yönetici izni ister. Windows sesi bir an kesilir.",
+  "en": "Needs administrator rights. Windows' sound stops for a moment."
+ },
+ {
+  "id": "5aa19dd1",
+  "key": "Bu kopyada motor dosyası yok",
+  "tr": "Bu kopyada motor dosyası yok",
+  "en": "This copy has no engine file"
+ },
+ {
+  "id": "d9ab2d2b",
+  "key": "Olmadı",
+  "tr": "Olmadı",
+  "en": "It did not work",
+  "note": "label before an error message: the engine install or removal failed"
  }
 ]

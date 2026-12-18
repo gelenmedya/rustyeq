@@ -28,7 +28,52 @@ impl EqWindow {
     }
 
     pub(crate) fn engine_status(&self) -> Status {
-        status(&self.model.engine, &self.outputs, self.restart_needed())
+        status(&self.model.engine, &self.outputs, self.restart_needed(), &self.own_heard(), crate::own_engine::in_use(&self.own))
+    }
+
+    /// rustyeq's own engine on the device Windows plays through.
+    pub(crate) fn own_heard(&self) -> crate::own_engine::Heard {
+        match &self.outputs.default_id {
+            Some(id) => crate::own_engine::heard(&self.own, id),
+            None => crate::own_engine::Heard::NotInstalled,
+        }
+    }
+
+    /// The own engine's state read in the background: taken in, and the window drawn again, only when it changed. While
+    /// it is on a device the app writes its tone too.
+    pub(super) fn take_own(&mut self, own: eq_setup::EngineStatus, cx: &mut Context<Self>) {
+        if own != self.own {
+            let was = self.model.own_engine;
+            self.model.own_engine = crate::own_engine::in_use(&own);
+            if self.model.own_engine && !was {
+                self.model.mark_dirty(); // just put on a device: it gets the tone at once
+            }
+            self.own = own;
+            cx.notify();
+        }
+    }
+
+    /// Puts rustyeq's own engine on the device Windows plays through, or takes it off (Windows asks for administrator
+    /// rights; Windows' audio restarts, a second of silence).
+    pub(crate) fn set_up_own_engine(&mut self, install: bool, cx: &mut Context<Self>) {
+        let Some(id) = self.outputs.default_id.clone() else { return };
+        if self.own_busy {
+            return;
+        }
+        self.own_busy = true;
+        self.own_error = None;
+        cx.notify();
+        cx.spawn(async move |this, cx| {
+            let ran = cx.background_executor().spawn(async move { crate::own_engine::run_setup(install, &id) }).await;
+            let own = cx.background_executor().spawn(async { crate::own_engine::status() }).await;
+            let _ = this.update(cx, |v, cx| {
+                v.own_busy = false;
+                v.own_error = ran.err();
+                v.take_own(own, cx);
+                cx.notify();
+            });
+        })
+        .detach();
     }
 
     /// Devices read in the background: taken in, and the window drawn again, only when something changed.

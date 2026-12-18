@@ -13,6 +13,8 @@ path = "src/main.rs"
 eq-core.workspace = true
 eq-win.workspace = true
 eq-draw.workspace = true
+eq-dsp.workspace = true
+eq-setup.workspace = true
 gpui-kit.workspace = true
 # the owner's fork of GPUI's Windows layer (patched in the workspace root)
 gpui-pre-windows = "0.3.11"

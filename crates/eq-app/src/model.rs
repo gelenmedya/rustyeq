@@ -82,7 +82,10 @@ pub struct Model {
     pub tone: Tone,
     pub speaker: Option<Speaker>,
     pub listen: Listen,
+    /// Equalizer APO's state.
     pub engine: Engine,
+    /// rustyeq's own engine is on at least one device: its tone file is written too (docs/ENGINE.md).
+    pub own_engine: bool,
     pub shown: Shown,
     pub marks: Vec<Mark>,
     /// The name of the tone that was picked, until the user changes anything.
@@ -200,6 +203,7 @@ impl Model {
             speaker,
             listen: Listen::Tone,
             engine,
+            own_engine: false,
             marks: settings.marks.iter().filter_map(|(k, hz)| mark_from(k, *hz)).collect(),
             tone_name: settings.tone_name.clone(),
             custom_limit_hz: settings.custom_limit_hz,
@@ -664,7 +668,7 @@ impl Model {
     }
 
     pub fn write_pending(&self) -> bool {
-        self.dirty && self.engine == Engine::Ready
+        self.dirty && (self.engine == Engine::Ready || self.own_engine)
     }
 
     /// The text for `rustyeq.txt`, when there is something new to write and the last write is long enough ago.
@@ -677,14 +681,22 @@ impl Model {
         Some(self.text())
     }
 
-    /// The tone as text for the way it is being listened to.
-    pub fn text(&self) -> String {
-        let mode = match self.listen {
+    fn mode(&self) -> Mode {
+        match self.listen {
             Listen::Tone => Mode::Normal,
             Listen::Bypass => Mode::Bypass,
             Listen::Delta => Mode::Delta,
-        };
-        eq_core::config::config_text_with(&self.tone, self.speaker.as_ref(), self.correction(), mode, self.device_rate)
+        }
+    }
+
+    /// The tone as text for the way it is being listened to.
+    pub fn text(&self) -> String {
+        eq_core::config::config_text_with(&self.tone, self.speaker.as_ref(), self.correction(), self.mode(), self.device_rate)
+    }
+
+    /// The same, for rustyeq's own engine.
+    pub fn program(&self) -> eq_dsp::Program {
+        eq_core::engine::program(&self.tone, self.speaker.as_ref(), self.correction(), self.mode(), self.device_rate)
     }
 
     pub fn hints(&self) -> Hints {

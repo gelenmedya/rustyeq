@@ -22,6 +22,8 @@ const VERSIONS: [&str; 3] = ["2025-06-18", "2025-03-26", "2024-11-05"];
 pub struct Server {
     pub config_dir: PathBuf,
     pub apo: Option<Apo>,
+    /// rustyeq's own engine is on a device: the tone is written for it too.
+    pub own_engine: bool,
 }
 
 fn kind_name(kind: Kind) -> &'static str {
@@ -115,7 +117,9 @@ impl Server {
             Some(dir) => Some(Apo::at(dir.clone().into(), dir.into())),
             None => Apo::find(),
         };
-        Server { config_dir: crate::settings::dir(), apo }
+        // the own engine is looked at only on the real machine, never beside stand-in folders
+        let own_engine = std::env::var_os("RUSTYEQ_APO_DIR").is_none() && crate::own_engine::in_use(&crate::own_engine::status());
+        Server { config_dir: crate::settings::dir(), apo, own_engine }
     }
 
     fn engine(&self) -> Engine {
@@ -128,12 +132,21 @@ impl Server {
     }
 
     fn model(&self) -> Model {
-        Model::new(&Settings::load_from(&self.config_dir), self.engine(), eq_win::output_sample_rate())
+        let mut m = Model::new(&Settings::load_from(&self.config_dir), self.engine(), eq_win::output_sample_rate());
+        m.own_engine = self.own_engine;
+        m
     }
 
     /// Writes the tone for the engine and remembers it. Refused, with what the person has to do, when the engine is
     /// not rustyeq's to write to.
     fn commit(&self, model: &Model) -> Result<(), String> {
+        if model.own_engine {
+            crate::own_engine::write_program(&model.program()).map_err(|e| format!("the tone could not be written for rustyeq's engine: {e}"))?;
+            if let (Engine::Ready, Some(apo)) = (&model.engine, &self.apo) {
+                apo.write_tone(&model.text()).map_err(|e| format!("the tone could not be written: {e}"))?;
+            }
+            return model.settings().save_in(&self.config_dir).map_err(|e| format!("the settings could not be saved: {e}"));
+        }
         let apo = match (&model.engine, &self.apo) {
             (Engine::Ready, Some(apo)) => apo,
             (Engine::Missing, _) | (_, None) => return Err("Equalizer APO is not installed on this computer. rustyeq needs it: https://sourceforge.net/projects/equalizerapo/".into()),
@@ -354,7 +367,7 @@ mod tests {
     fn server(ours: bool) -> (tempfile::TempDir, tempfile::TempDir, Server) {
         let (config, apo) = (tempfile::tempdir().unwrap(), tempfile::tempdir().unwrap());
         std::fs::write(apo.path().join("config.txt"), if ours { "Include: rustyeq.txt\r\n" } else { "Include: peace.txt\r\n" }).unwrap();
-        let server = Server { config_dir: config.path().to_owned(), apo: Some(Apo::at(apo.path().to_owned(), apo.path().to_owned())) };
+        let server = Server { config_dir: config.path().to_owned(), apo: Some(Apo::at(apo.path().to_owned(), apo.path().to_owned())), own_engine: false };
         (config, apo, server)
     }
 
@@ -433,7 +446,7 @@ mod tests {
         assert_eq!(std::fs::read_to_string(apo.path().join("config.txt")).unwrap(), "Include: peace.txt\r\n", "and the engine's own file is never touched");
         let (state, failed) = call(&s, "get_tone", json!({}));
         assert!(!failed && state["engine"] == "not handed to rustyeq yet", "reading still works");
-        let none = Server { config_dir: config.path().to_owned(), apo: None };
+        let none = Server { config_dir: config.path().to_owned(), apo: None, own_engine: false };
         assert!(call(&none, "set_tone", json!({ "bass_db": 6 })).0.as_str().unwrap().contains("not installed"));
     }
 
