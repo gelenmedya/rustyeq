@@ -407,7 +407,13 @@ impl System for WinSystem {
     }
 
     fn reg_set(&mut self, key: &str, name: &str, value: RegValue) -> Result<(), SetupError> {
-        let k = create(key)?;
+        // An existing key is opened for setting values only: a device's FxProperties grants Administrators SetValue and no
+        // more, so asking for KEY_WRITE (which includes creating subkeys) is refused there (error 5) though the value could
+        // be written. Only a key that is not there yet is created.
+        let k = match open(key, KEY_SET_VALUE)? {
+            Some(k) => k,
+            None => create(key)?,
+        };
         let (ty, data) = encode(&value);
         let n = wide(name);
         let r = unsafe { RegSetValueExW(k.0, PCWSTR(n.as_ptr()), None, ty, Some(&data)) };

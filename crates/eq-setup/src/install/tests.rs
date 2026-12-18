@@ -96,8 +96,8 @@ fn mfx_is_used_when_asked_and_efx_is_left_alone() {
 fn other_slots_are_refused() {
     let mut f = machine(&[G1]);
     let mut o = opts(G1);
-    o.slot = layout::SLOT_SFX;
-    assert!(matches!(install_with(&mut f, &o), Err(SetupError::BadSlot(5))));
+    o.slot = layout::SLOT_GFX;
+    assert!(matches!(install_with(&mut f, &o), Err(SetupError::BadSlot(2))));
     assert!(f.keys.keys().all(|k| !k.contains("rustyeq")), "nothing was written");
 }
 

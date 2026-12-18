@@ -228,7 +228,9 @@ pub fn install_with(sys: &mut dyn System, opts: &InstallOptions) -> Result<Insta
     let guid = opts.endpoint_guid.as_str();
     check_guid(guid)?;
     check_version(&opts.version)?;
-    if opts.slot != layout::SLOT_EFX && opts.slot != layout::SLOT_MFX {
+    // SFX too: on Windows 11 build 26300 a USB device's MFX and EFX slots were never instantiated from FxProperties (the
+    // DLL was not even loaded), while its SFX slot was; per stream, but it is where the sound is reachable there.
+    if ![layout::SLOT_SFX, layout::SLOT_MFX, layout::SLOT_EFX].contains(&opts.slot) {
         return Err(SetupError::BadSlot(opts.slot));
     }
     if !sys.file_exists(&opts.dll_source) {

@@ -205,6 +205,80 @@ fn a_class_factory_that_says_no_to_what_it_should() {
     assert_eq!(unsafe { DllCanUnloadNow() }, S_OK);
 }
 
+/// A controlling object as the audio engine makes one: it holds our non-delegating IUnknown and answers every other
+/// interface through it, with one reference count for the whole.
+#[repr(C)]
+struct Outer {
+    vtbl: *const windows::core::IUnknown_Vtbl,
+    refs: std::sync::atomic::AtomicU32,
+    inner: *mut std::ffi::c_void,
+}
+
+unsafe extern "system" fn outer_qi(this: *mut std::ffi::c_void, iid: *const GUID, out: *mut *mut std::ffi::c_void) -> HRESULT {
+    // SAFETY: `this` is an `Outer`; the inner pointer is a COM IUnknown.
+    unsafe {
+        let o = &*(this as *const Outer);
+        if *iid == IUnknown::IID {
+            o.refs.fetch_add(1, std::sync::atomic::Ordering::SeqCst);
+            *out = this;
+            return S_OK;
+        }
+        let vt = &**(o.inner as *const *const windows::core::IUnknown_Vtbl);
+        (vt.QueryInterface)(o.inner, iid, out)
+    }
+}
+
+unsafe extern "system" fn outer_add_ref(this: *mut std::ffi::c_void) -> u32 {
+    // SAFETY: `this` is an `Outer`.
+    unsafe { (*(this as *const Outer)).refs.fetch_add(1, std::sync::atomic::Ordering::SeqCst) + 1 }
+}
+
+unsafe extern "system" fn outer_release(this: *mut std::ffi::c_void) -> u32 {
+    // SAFETY: `this` is an `Outer`; the test frees it itself, so the count only goes down here.
+    unsafe { (*(this as *const Outer)).refs.fetch_sub(1, std::sync::atomic::Ordering::SeqCst) - 1 }
+}
+
+static OUTER_VT: windows::core::IUnknown_Vtbl = windows::core::IUnknown_Vtbl { QueryInterface: outer_qi, AddRef: outer_add_ref, Release: outer_release };
+
+/// Measured on Windows 11 (build 26300): audiodg creates effects aggregated; a factory that refused it was never loaded.
+#[test]
+fn the_audio_engine_can_create_it_aggregated() {
+    let _env = Env::new("aggregated");
+    let mut outer = Box::new(Outer { vtbl: &OUTER_VT, refs: std::sync::atomic::AtomicU32::new(1), inner: std::ptr::null_mut() });
+    let outer_ptr = &mut *outer as *mut Outer as *mut std::ffi::c_void;
+    // SAFETY: the outer object lives until the end of the test, longer than every pointer made from it.
+    unsafe {
+        let outer_unk = ManuallyDrop::new(IUnknown::from_raw(outer_ptr));
+        let f = factory();
+        let mut inner = std::ptr::null_mut();
+        (Interface::vtable(&f).CreateInstance)(Interface::as_raw(&f), outer_unk.as_raw(), &IUnknown::IID, &mut inner).ok().unwrap();
+        assert!(!inner.is_null());
+        outer.inner = inner;
+        // asked through the outer, an interface is ours, and its IUnknown is the outer's (COM identity)
+        let apo: IAudioProcessingObject = outer_unk.cast().unwrap();
+        let before = outer.refs.load(std::sync::atomic::Ordering::SeqCst);
+        let rt: IAudioProcessingObjectRT = apo.cast().unwrap();
+        assert_eq!(outer.refs.load(std::sync::atomic::Ordering::SeqCst), before + 1, "references are the outer's");
+        let unk: IUnknown = rt.cast().unwrap();
+        assert_eq!(unk.as_raw(), outer_ptr, "IUnknown from an inner interface is the controlling object");
+        drop((unk, rt));
+        // it works as an effect
+        apo.Initialize(std::slice::from_raw_parts(
+            &APOInitBaseStruct { cbSize: size_of::<APOInitBaseStruct>() as u32, clsid: GUID::zeroed() } as *const _ as *const u8,
+            size_of::<APOInitBaseStruct>(),
+        ))
+        .unwrap();
+        assert_eq!(ask(&apo, true, stereo()).0, S_OK);
+        drop(apo);
+        assert_eq!(outer.refs.load(std::sync::atomic::Ordering::SeqCst), 1, "every interface reference went back to the outer");
+        // the outer lets go of the inner object: it is gone
+        let vt = &**(inner as *const *const windows::core::IUnknown_Vtbl);
+        assert_eq!((vt.Release)(inner), 0);
+        drop(f);
+    }
+    assert_eq!(live_objects(), 0);
+}
+
 #[test]
 fn the_object_answers_its_interfaces_and_counts_itself() {
     let _env = Env::new("com");

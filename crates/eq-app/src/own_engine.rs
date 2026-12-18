@@ -98,7 +98,7 @@ fn last_setup_error() -> Option<String> {
     text.lines().last().map(str::to_owned)
 }
 
-/// `rustyeq.exe --engine install {guid} [--mfx] [--no-restart]` and `--engine uninstall {guid} [--no-restart]`, run as
+/// `rustyeq.exe --engine install {guid} [--sfx|--mfx] [--no-restart]` and `--engine uninstall {guid} [--no-restart]`, run as
 /// administrator. Exit code 0 when it went through; what went wrong is also the last line of `setup.log` in the engine's
 /// folder, for the window to show.
 pub fn cli(args: &[String]) -> i32 {
@@ -118,7 +118,7 @@ fn run_cli(args: &[String]) -> Result<String, String> {
     let flag = |f: &str| args.iter().any(|a| a == f);
     let pos: Vec<&String> = args.iter().filter(|a| !a.starts_with("--")).collect();
     let (Some(verb), Some(guid)) = (pos.first(), pos.get(1)) else {
-        return Err("usage: rustyeq --engine install|uninstall {endpoint-guid} [--mfx] [--no-restart]".into());
+        return Err("usage: rustyeq --engine install|uninstall {endpoint-guid} [--sfx|--mfx] [--no-restart]".into());
     };
     if !eq_setup::is_elevated() {
         return Err("needs administrator rights".into());
@@ -132,6 +132,9 @@ fn run_cli(args: &[String]) -> Result<String, String> {
             opts.version = env!("CARGO_PKG_VERSION").into();
             if flag("--mfx") {
                 opts.slot = layout::SLOT_MFX;
+            }
+            if flag("--sfx") {
+                opts.slot = layout::SLOT_SFX;
             }
             let r = eq_setup::install(&opts).map_err(|e| e.to_string())?;
             Ok(format!("installed on {guid} in slot {}, chaining {}", r.slot, if r.chain.is_empty() { "nothing" } else { &r.chain }))

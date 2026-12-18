@@ -10,6 +10,7 @@
 #![allow(linker_messages)] // LNK4104 on the four Dll* exports: they are exported by name, which is what COM needs
 
 pub mod apo;
+mod diag;
 pub mod media;
 mod registry;
 mod watcher;
@@ -62,13 +63,24 @@ impl IClassFactory_Impl for Factory_Impl {
         }
         // SAFETY: both pointers were checked.
         unsafe { *ppv = std::ptr::null_mut() };
-        if !outer.is_null() {
+        // The audio engine creates every effect aggregated, inside an object of its own: refusing that (as a plain COM
+        // class may) makes it drop the effect without a word. Aggregated, only IUnknown may be asked for, and what is
+        // handed back is the non-delegating one.
+        let outer_raw = outer.as_ref().map_or(std::ptr::null_mut(), |o| o.as_raw());
+        // SAFETY: `riid` was checked.
+        diag::log(format!("CreateInstance aggregated={} riid={:?}", !outer_raw.is_null(), unsafe { *riid }));
+        // SAFETY: `riid` was checked.
+        if !outer_raw.is_null() && unsafe { *riid } != IUnknown::IID {
             return Err(CLASS_E_NOAGGREGATION.into());
         }
         let hr = catch_unwind(AssertUnwindSafe(|| {
-            let a = apo::Apo::create();
+            let a = apo::Apo::create(outer_raw);
             // SAFETY: `a` is the new object, held once by us; the query takes its own reference for the caller.
             unsafe {
+                if !outer_raw.is_null() {
+                    *ppv = apo::inner_unknown(a); // our one reference goes to the caller
+                    return S_OK;
+                }
                 let hr = apo::query_interface(a, riid, ppv);
                 apo::release(a);
                 hr

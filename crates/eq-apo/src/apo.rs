@@ -78,6 +78,12 @@ pub struct Apo {
     rt_if: *const IAudioProcessingObjectRT_Vtbl,
     cfg_if: *const IAudioProcessingObjectConfiguration_Vtbl,
     fx: *const IAudioSystemEffects2_Vtbl,
+    /// The non-delegating IUnknown (COM aggregation): the audio engine creates effects inside an object of its own and
+    /// holds this one to control the inner object's lifetime. Index 4.
+    inner: *const IUnknown_Vtbl,
+    /// The controlling object when we were created aggregated: the IUnknown methods of the four interfaces go to it. Not
+    /// reference-counted, as aggregation demands (it owns us, not the other way round).
+    outer: *mut c_void,
     refs: AtomicU32,
     config: Mutex<Config>,
     rt: RtCell,
@@ -87,13 +93,16 @@ pub struct Apo {
 }
 
 impl Apo {
-    /// A new object with one reference, which the caller owns.
-    pub fn create() -> *mut Apo {
+    /// A new object with one reference, which the caller owns. `outer` is the controlling IUnknown when the object is
+    /// created aggregated (then the caller must hold it through `inner_unknown`), or null.
+    pub fn create(outer: *mut c_void) -> *mut Apo {
         Box::into_raw(Box::new(Apo {
             apo: &APO_VT,
             rt_if: &RT_VT,
             cfg_if: &CFG_VT,
             fx: &FX_VT,
+            inner: &INNER_VT,
+            outer,
             refs: AtomicU32::new(1),
             config: Mutex::new(Config { initialized: false, endpoint_guid: None, chain: ChainState::None, format: None }),
             rt: RtCell(UnsafeCell::new(Rt::default())),
@@ -179,14 +188,35 @@ pub unsafe fn query_interface(a: *mut Apo, iid: *const GUID, out: *mut *mut c_vo
     }
 }
 
+/// The controlling object's IUnknown, when we are aggregated.
+unsafe fn outer_vtbl(a: *mut Apo) -> Option<(*mut c_void, &'static IUnknown_Vtbl)> {
+    // SAFETY: `a` is live; an outer pointer is a COM object, whose first field is its vtable.
+    unsafe {
+        let o = (*a).outer;
+        (!o.is_null()).then(|| (o, &**(o as *const *const IUnknown_Vtbl)))
+    }
+}
+
 unsafe extern "system" fn qi<const N: usize>(this: *mut c_void, iid: *const GUID, out: *mut *mut c_void) -> HRESULT {
-    // SAFETY: `this` is one of our interface pointers.
-    unsafe { query_interface(object::<N>(this), iid, out) }
+    // SAFETY: `this` is one of our interface pointers; an aggregated object answers through its controlling object.
+    unsafe {
+        let a = object::<N>(this);
+        match outer_vtbl(a) {
+            Some((o, vt)) => (vt.QueryInterface)(o, iid, out),
+            None => query_interface(a, iid, out),
+        }
+    }
 }
 
 unsafe extern "system" fn add_ref<const N: usize>(this: *mut c_void) -> u32 {
     // SAFETY: as above.
-    unsafe { (*object::<N>(this)).refs.fetch_add(1, Ordering::Relaxed) + 1 }
+    unsafe {
+        let a = object::<N>(this);
+        match outer_vtbl(a) {
+            Some((o, vt)) => (vt.AddRef)(o),
+            None => (*a).refs.fetch_add(1, Ordering::Relaxed) + 1,
+        }
+    }
 }
 
 /// Drops one reference; the last one frees the object (and with it the chain and the watcher thread).
@@ -208,11 +238,69 @@ pub unsafe fn release(a: *mut Apo) -> u32 {
 
 unsafe extern "system" fn release_n<const N: usize>(this: *mut c_void) -> u32 {
     // SAFETY: as above.
-    unsafe { release(object::<N>(this)) }
+    unsafe {
+        let a = object::<N>(this);
+        match outer_vtbl(a) {
+            Some((o, vt)) => (vt.Release)(o),
+            None => release(a),
+        }
+    }
 }
 
 const fn unknown<const N: usize>() -> IUnknown_Vtbl {
     IUnknown_Vtbl { QueryInterface: qi::<N>, AddRef: add_ref::<N>, Release: release_n::<N> }
+}
+
+/// Index of the non-delegating IUnknown among the object's vtable pointers.
+const INNER: usize = 4;
+
+/// The non-delegating IUnknown, for the object that aggregates us: IUnknown is this pointer itself; the other interfaces
+/// are ours, each AddRef'd through itself (which goes to the controlling object, as aggregation's rules say).
+static INNER_VT: IUnknown_Vtbl = IUnknown_Vtbl { QueryInterface: inner_qi, AddRef: inner_add_ref, Release: inner_release };
+
+/// The non-delegating IUnknown pointer of an object.
+///
+/// # Safety
+/// `a` is a live object.
+pub unsafe fn inner_unknown(a: *mut Apo) -> *mut c_void {
+    // SAFETY: the vtable pointers are the object's first fields.
+    unsafe { (a as *mut *const c_void).add(INNER) as *mut c_void }
+}
+
+unsafe extern "system" fn inner_qi(this: *mut c_void, iid: *const GUID, out: *mut *mut c_void) -> HRESULT {
+    if iid.is_null() || out.is_null() {
+        return E_POINTER;
+    }
+    // SAFETY: `this` is our non-delegating IUnknown, `iid` and `out` were checked.
+    unsafe {
+        let a = object::<INNER>(this);
+        *out = null_mut();
+        if *iid == IUnknown::IID {
+            (*a).refs.fetch_add(1, Ordering::Relaxed);
+            *out = this;
+            return S_OK;
+        }
+        match query(a, &*iid) {
+            Some(p) => {
+                // through the interface's own AddRef: the controlling object's count, when there is one
+                let vt = &**(p as *const *const IUnknown_Vtbl);
+                (vt.AddRef)(p);
+                *out = p;
+                S_OK
+            }
+            None => E_NOINTERFACE,
+        }
+    }
+}
+
+unsafe extern "system" fn inner_add_ref(this: *mut c_void) -> u32 {
+    // SAFETY: `this` is our non-delegating IUnknown.
+    unsafe { (*object::<INNER>(this)).refs.fetch_add(1, Ordering::Relaxed) + 1 }
+}
+
+unsafe extern "system" fn inner_release(this: *mut c_void) -> u32 {
+    // SAFETY: as above; the caller owns a reference.
+    unsafe { release(object::<INNER>(this)) }
 }
 
 // ---- IAudioProcessingObject --------------------------------------------------------------------------------------
@@ -360,6 +448,7 @@ unsafe extern "system" fn m_initialize(this: *mut c_void, cb: u32, data: *const 
         };
         // SAFETY: nothing is processing yet.
         unsafe { (*a.rt()).chain = chain };
+        crate::diag::log(format!("Initialize cb={cb} endpoint={guid:?} chain={chain_state:?}"));
         cfg.endpoint_guid = guid;
         cfg.chain = chain_state;
         cfg.initialized = true;
@@ -370,13 +459,21 @@ unsafe extern "system" fn m_initialize(this: *mut c_void, cb: u32, data: *const 
 unsafe extern "system" fn m_is_input_format_supported(this: *mut c_void, opp: *mut c_void, req: *mut c_void, out: *mut *mut c_void) -> HRESULT {
     // SAFETY: `this` is our interface 0.
     let a = unsafe { &*object::<0>(this) };
-    guard(a, || unsafe { format_supported(a, true, opp, req, out) })
+    guard(a, || {
+        let hr = unsafe { format_supported(a, true, opp, req, out) };
+        crate::diag::log(format!("IsInputFormatSupported {:?} -> {hr:?}", unsafe { IAudioMediaType::from_raw_borrowed(&req) }.and_then(media::read)));
+        hr
+    })
 }
 
 unsafe extern "system" fn m_is_output_format_supported(this: *mut c_void, opp: *mut c_void, req: *mut c_void, out: *mut *mut c_void) -> HRESULT {
     // SAFETY: `this` is our interface 0.
     let a = unsafe { &*object::<0>(this) };
-    guard(a, || unsafe { format_supported(a, false, opp, req, out) })
+    guard(a, || {
+        let hr = unsafe { format_supported(a, false, opp, req, out) };
+        crate::diag::log(format!("IsOutputFormatSupported {:?} -> {hr:?}", unsafe { IAudioMediaType::from_raw_borrowed(&req) }.and_then(media::read)));
+        hr
+    })
 }
 
 /// Both format questions. `S_OK` with the requested format when it is float32 (the chain agreeing first), `S_FALSE` with
@@ -452,7 +549,11 @@ unsafe extern "system" fn m_lock(
 ) -> HRESULT {
     // SAFETY: `this` is our interface 2.
     let a = unsafe { &*object::<2>(this) };
-    guard(a, || unsafe { lock(a, nin, pin, nout, pout) })
+    guard(a, || {
+        let hr = unsafe { lock(a, nin, pin, nout, pout) };
+        crate::diag::log(format!("LockForProcess -> {hr:?} format={:?}", a.config().format));
+        hr
+    })
 }
 
 unsafe fn lock(
