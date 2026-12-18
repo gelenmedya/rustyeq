@@ -68,6 +68,9 @@ pub struct DeviceStatus {
     pub chain: String,
     /// The slot holds the engine right now (it may not, if another tool wrote over it after the install).
     pub active: bool,
+    /// Equalizer APO's pre-mix copy is on the device too (SFX or LFX): then the app can hand the tone to Equalizer APO
+    /// instead (its `Stage: pre-mix`), with no administrator and no restart, to compare the two.
+    pub eapo_pre_mix: bool,
     /// What the engine says about itself on this device; `Err` is why there is nothing (no file yet, or unreadable).
     pub engine: Result<StatusFile, String>,
 }
@@ -347,6 +350,10 @@ pub fn status_with(sys: &dyn System) -> EngineStatus {
         let active = slot
             .and_then(|s| get_str(sys, &layout::fx_key(&guid), &layout::fx_value(s)))
             .is_some_and(|c| same_clsid(&c, layout::APO_CLSID));
+        let fx = layout::fx_key(&guid);
+        let eapo_pre_mix = [layout::SLOT_SFX, layout::SLOT_LFX]
+            .iter()
+            .any(|&s| get_str(sys, &fx, &layout::fx_value(s)).is_some_and(|c| same_clsid(&c, layout::EAPO_PRE_MIX_CLSID)));
         let file = layout::status_dir().join(format!("{guid}.txt"));
         let engine = match sys.read_text(&file) {
             None => Err("no status file yet".to_string()),
@@ -358,6 +365,7 @@ pub fn status_with(sys: &dyn System) -> EngineStatus {
             endpoint_guid: guid,
             slot,
             active,
+            eapo_pre_mix,
             engine,
         });
     }

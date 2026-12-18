@@ -86,6 +86,8 @@ pub struct Model {
     pub engine: Engine,
     /// rustyeq's own engine is on at least one device: its tone file is written too (docs/ENGINE.md).
     pub own_engine: bool,
+    /// With the own engine in use, Equalizer APO plays the tone instead (its pre-mix copy), and the engine plays flat.
+    pub play_with_apo: bool,
     pub shown: Shown,
     pub marks: Vec<Mark>,
     /// The name of the tone that was picked, until the user changes anything.
@@ -204,6 +206,7 @@ impl Model {
             listen: Listen::Tone,
             engine,
             own_engine: false,
+            play_with_apo: settings.play_with_apo,
             marks: settings.marks.iter().filter_map(|(k, hz)| mark_from(k, *hz)).collect(),
             tone_name: settings.tone_name.clone(),
             custom_limit_hz: settings.custom_limit_hz,
@@ -229,6 +232,7 @@ impl Model {
             headphone: self.headphone.clone(),
             correction_off: !self.correction_on,
             apo_changed_boot: self.apo_changed_boot,
+            play_with_apo: self.play_with_apo,
             speaker: self.speaker.as_ref().map(|s| s.id.clone()),
             custom_limit_hz: self.custom_limit_hz,
             tested_limit_hz: self.tested_limit_hz,
@@ -689,13 +693,23 @@ impl Model {
         }
     }
 
-    /// The tone as text for the way it is being listened to.
-    pub fn text(&self) -> String {
-        eq_core::config::config_text_with(&self.tone, self.speaker.as_ref(), self.correction(), self.mode(), self.device_rate)
+    /// Equalizer APO plays the tone in its pre-mix copy, the own engine stays flat: chosen, and the engine is in use.
+    pub fn apo_plays(&self) -> bool {
+        self.own_engine && self.play_with_apo
     }
 
-    /// The same, for rustyeq's own engine.
+    /// The tone as text for the way it is being listened to. When Equalizer APO is to play it beside the own engine, in
+    /// its pre-mix copy: the engine took the post-mix slot, and Equalizer APO's pre-mix copy filters nothing unless told.
+    pub fn text(&self) -> String {
+        let text = eq_core::config::config_text_with(&self.tone, self.speaker.as_ref(), self.correction(), self.mode(), self.device_rate);
+        if self.apo_plays() { eq_core::config::in_pre_mix(&text) } else { text }
+    }
+
+    /// The same, for rustyeq's own engine: flat while Equalizer APO plays the tone.
     pub fn program(&self) -> eq_dsp::Program {
+        if self.apo_plays() {
+            return eq_dsp::Program::flat();
+        }
         eq_core::engine::program(&self.tone, self.speaker.as_ref(), self.correction(), self.mode(), self.device_rate)
     }
 
@@ -751,6 +765,18 @@ mod tests {
     use crate::settings::Settings;
     use eq_core::filter::Kind;
     use eq_core::tone::Role;
+
+    #[test]
+    fn with_both_engines_on_a_device_exactly_one_plays_the_tone() {
+        let mut x = m();
+        x.own_engine = true;
+        assert!(!x.text().contains("Stage:") && !x.program().main.is_empty(), "the engine plays, Equalizer APO's pre-mix copy does nothing");
+        x.play_with_apo = true;
+        assert!(x.text().contains("\r\nStage: pre-mix\r\n") && x.program() == eq_dsp::Program::flat(), "Equalizer APO plays, the engine is flat");
+        x.own_engine = false;
+        assert!(!x.text().contains("Stage:"), "without the engine the choice means nothing: Equalizer APO as always");
+        assert!(Model::new(&x.settings(), Engine::Ready, None).play_with_apo, "the choice is remembered");
+    }
 
     /// Measured in 0.1.1: the preamp was worked out three times in every frame, 2 ms of each frame for a number that
     /// changes only when the tone does.

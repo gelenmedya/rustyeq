@@ -26,9 +26,10 @@ pub struct Status {
 /// Equalizer APO, a device change waits for a restart, the config cannot be written, the config is someone else's.
 ///
 /// rustyeq's own engine comes first: when it is on the device that plays, it is what is heard (`own` is its state there).
-pub fn status(engine: &Engine, outputs: &Outputs, restart: bool, own: &Heard, own_in_use: bool) -> Status {
+pub fn status(engine: &Engine, outputs: &Outputs, restart: bool, own: &Heard, own_in_use: bool, apo_plays: bool) -> Status {
     let name = outputs.default_device().map(|d| d.name.clone()).unwrap_or_default();
     let own_line = match own {
+        Heard::Yes { .. } if apo_plays => Some((Level::Good, t!("Çalışıyor, Equalizer APO ile: {N}").replace("{N}", &name))),
         Heard::Yes { .. } => Some((Level::Good, t!("Çalışıyor, rustyeq motoruyla: {N}").replace("{N}", &name))),
         Heard::Waiting => Some((Level::Warn, t!("rustyeq motoru kurulu; bir ses çalınca başlar").to_owned())),
         Heard::BadTone(_) => Some((Level::Bad, t!("rustyeq motoru tonu okuyamadı").to_owned())),
@@ -66,17 +67,17 @@ mod tests {
     #[test]
     fn the_tone_not_being_heard_outranks_everything_but_a_missing_engine() {
         let _tr = crate::i18n::test_language("tr");
-        let s = status(&Engine::Ready, &outputs(false), true, &Heard::NotInstalled, false);
+        let s = status(&Engine::Ready, &outputs(false), true, &Heard::NotInstalled, false, false);
         assert_eq!((s.level, s.headline.as_str()), (Level::Bad, "Ton duyulmuyor: Equalizer APO Analogue 1/2 (Audient iD4) aygıtında kurulu değil"));
-        assert_eq!(status(&Engine::NotOurs, &outputs(false), false, &Heard::NotInstalled, false).level, Level::Bad);
-        assert_eq!(status(&Engine::Missing, &outputs(false), false, &Heard::NotInstalled, false).headline, "Equalizer APO kurulu değil");
+        assert_eq!(status(&Engine::NotOurs, &outputs(false), false, &Heard::NotInstalled, false, false).level, Level::Bad);
+        assert_eq!(status(&Engine::Missing, &outputs(false), false, &Heard::NotInstalled, false, false).headline, "Equalizer APO kurulu değil");
     }
 
     #[test]
     fn a_device_change_waits_for_a_restart_before_anything_is_called_working() {
         let _tr = crate::i18n::test_language("tr");
-        assert_eq!(status(&Engine::Ready, &outputs(true), true, &Heard::NotInstalled, false).level, Level::Warn);
-        let fine = status(&Engine::Ready, &outputs(true), false, &Heard::NotInstalled, false);
+        assert_eq!(status(&Engine::Ready, &outputs(true), true, &Heard::NotInstalled, false, false).level, Level::Warn);
+        let fine = status(&Engine::Ready, &outputs(true), false, &Heard::NotInstalled, false, false);
         assert_eq!((fine.level, fine.headline.as_str()), (Level::Good, "Çalışıyor: Analogue 1/2 (Audient iD4)"));
     }
 
@@ -85,19 +86,19 @@ mod tests {
         let _tr = crate::i18n::test_language("tr");
         let yes = Heard::Yes { rate: 48000, channels: 2 };
         // Equalizer APO missing and not on the device: neither matters when the own engine plays
-        let s = status(&Engine::Missing, &outputs(false), false, &yes, true);
+        let s = status(&Engine::Missing, &outputs(false), false, &yes, true, false);
         assert_eq!((s.level, s.headline.as_str()), (Level::Good, "Çalışıyor, rustyeq motoruyla: Analogue 1/2 (Audient iD4)"));
-        assert_eq!(status(&Engine::Ready, &outputs(true), false, &Heard::Displaced, true).level, Level::Bad);
-        let elsewhere = status(&Engine::Missing, &outputs(false), false, &Heard::NotInstalled, true);
+        assert_eq!(status(&Engine::Ready, &outputs(true), false, &Heard::Displaced, true, false).level, Level::Bad);
+        let elsewhere = status(&Engine::Missing, &outputs(false), false, &Heard::NotInstalled, true, false);
         assert_eq!(elsewhere.headline, "Ton duyulmuyor: rustyeq motoru Analogue 1/2 (Audient iD4) aygıtında kurulu değil");
     }
 
     #[test]
     fn the_config_comes_after_the_device() {
         let _tr = crate::i18n::test_language("tr");
-        assert_eq!(status(&Engine::NotOurs, &outputs(true), false, &Heard::NotInstalled, false), Status { level: Level::Warn, headline: "rustyeq henüz devrede değil".into() });
-        assert_eq!(status(&Engine::WriteFailed("x".into()), &outputs(true), false, &Heard::NotInstalled, false).level, Level::Bad);
+        assert_eq!(status(&Engine::NotOurs, &outputs(true), false, &Heard::NotInstalled, false, false), Status { level: Level::Warn, headline: "rustyeq henüz devrede değil".into() });
+        assert_eq!(status(&Engine::WriteFailed("x".into()), &outputs(true), false, &Heard::NotInstalled, false, false).level, Level::Bad);
         let nothing = Outputs::default();
-        assert_eq!(status(&Engine::Ready, &nothing, false, &Heard::NotInstalled, false).headline, "Ses çıkışı bulunamadı");
+        assert_eq!(status(&Engine::Ready, &nothing, false, &Heard::NotInstalled, false, false).headline, "Ses çıkışı bulunamadı");
     }
 }

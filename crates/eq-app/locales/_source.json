@@ -860,5 +860,25 @@
   "tr": "Olmadı",
   "en": "It did not work",
   "note": "label before an error message: the engine install or removal failed"
+ },
+ {
+  "id": "53321624",
+  "key": "Çalışıyor, Equalizer APO ile: {N}",
+  "tr": "Çalışıyor, Equalizer APO ile: {N}",
+  "en": "Working, with Equalizer APO: {N}"
+ },
+ {
+  "id": "8ce34b07",
+  "key": "Tonu çalan",
+  "tr": "Tonu çalan",
+  "en": "Played by",
+  "note": "small heading in the engine menu above two choices: which audio engine applies the tone (rustyeq's own engine or Equalizer APO)"
+ },
+ {
+  "id": "8e158c28",
+  "key": "rustyeq motoru",
+  "tr": "rustyeq motoru",
+  "en": "rustyeq's engine",
+  "note": "one of the two choices under \"Played by\": rustyeq's own audio engine"
  }
 ]

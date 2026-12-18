@@ -137,4 +137,7 @@ pub static EN: &[(&str, &str)] = &[
     ("Yönetici izni ister. Windows sesi bir an kesilir.", "Needs administrator rights. Windows' sound stops for a moment."),
     ("Bu kopyada motor dosyası yok", "This copy has no engine file"),
     ("Olmadı", "It did not work"),
+    ("Çalışıyor, Equalizer APO ile: {N}", "Working, with Equalizer APO: {N}"),
+    ("Tonu çalan", "Played by"),
+    ("rustyeq motoru", "rustyeq's engine"),
 ];

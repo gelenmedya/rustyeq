@@ -328,6 +328,15 @@ fn own_engine_rows(view: &mut EqWindow, list: Div, cx: &mut Context<EqWindow>) -
         Heard::NotInstalled => t!("Equalizer APO'nun yerine rustyeq'nun kendi motoru: gecikme eklemez, ton değişirken tık yapmaz").to_owned(),
     };
     list = list.child(note(says).pb(px(4.)));
+    // both engines on this device: either can play the tone, switched at once, to hear the difference
+    let both = view.outputs.default_id.as_deref().and_then(|id| crate::own_engine::on_device(&view.own, id)).is_some_and(|d| d.active && d.eapo_pre_mix);
+    if both && view.model.engine == crate::model::Engine::Ready {
+        let apo = view.model.play_with_apo;
+        list = list
+            .child(note(t!("Tonu çalan").to_owned()).pt(px(2.)))
+            .child(row("play-with-own", t!("rustyeq motoru"), !apo).on_click(cx.listener(|v, _, _, cx| v.play_with_apo(false, cx))))
+            .child(row("play-with-apo", "Equalizer APO", apo).on_click(cx.listener(|v, _, _, cx| v.play_with_apo(true, cx))));
+    }
     let row = h_flex().px(px(12.)).py(px(6.)).gap(px(10.)).items_center();
     let row = if view.own_busy {
         row.child(note(t!("Kuruluyor: Windows izin isteyecek").to_owned()).px(px(0.)))

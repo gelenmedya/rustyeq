@@ -43,6 +43,9 @@ pub struct Settings {
     /// When Windows had started (seconds since 1970) at the time Equalizer APO's devices were last changed from the
     /// app: while it is still that start of Windows, the change waits for a restart.
     pub apo_changed_boot: Option<u64>,
+    /// Where rustyeq's own engine and Equalizer APO's pre-mix copy share the device: the tone is played by Equalizer APO
+    /// instead of the engine (to compare the two).
+    pub play_with_apo: bool,
     /// Last, because TOML wants tables after plain values.
     pub tone: Option<Tone>,
     pub headphone: Option<Headphone>,

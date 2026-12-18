@@ -1527,7 +1527,7 @@ dependencies = [
 
 [[package]]
 name = "eq-apo"
-version = "0.2.0"
+version = "0.3.0"
 dependencies = [
  "eq-dsp",
  "eq-setup",
@@ -1537,7 +1537,7 @@ dependencies = [
 
 [[package]]
 name = "eq-app"
-version = "0.2.0"
+version = "0.3.0"
 dependencies = [
  "anyhow",
  "dirs 6.0.0",
@@ -1564,7 +1564,7 @@ dependencies = [
 
 [[package]]
 name = "eq-core"
-version = "0.2.0"
+version = "0.3.0"
 dependencies = [
  "eq-dsp",
  "serde",
@@ -1573,7 +1573,7 @@ dependencies = [
 
 [[package]]
 name = "eq-draw"
-version = "0.2.0"
+version = "0.3.0"
 dependencies = [
  "eq-core",
  "ico",
@@ -1582,18 +1582,18 @@ dependencies = [
 
 [[package]]
 name = "eq-dsp"
-version = "0.2.0"
+version = "0.3.0"
 
 [[package]]
 name = "eq-setup"
-version = "0.2.0"
+version = "0.3.0"
 dependencies = [
  "windows 0.62.2",
 ]
 
 [[package]]
 name = "eq-win"
-version = "0.2.0"
+version = "0.3.0"
 dependencies = [
  "anyhow",
  "eq-core",

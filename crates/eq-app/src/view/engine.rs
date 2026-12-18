@@ -28,7 +28,7 @@ impl EqWindow {
     }
 
     pub(crate) fn engine_status(&self) -> Status {
-        status(&self.model.engine, &self.outputs, self.restart_needed(), &self.own_heard(), crate::own_engine::in_use(&self.own))
+        status(&self.model.engine, &self.outputs, self.restart_needed(), &self.own_heard(), crate::own_engine::in_use(&self.own), self.model.apo_plays())
     }
 
     /// rustyeq's own engine on the device Windows plays through.
@@ -51,6 +51,17 @@ impl EqWindow {
             self.own = own;
             cx.notify();
         }
+    }
+
+    /// Hands the tone to rustyeq's engine or to Equalizer APO's pre-mix copy on the same device: two files rewritten, no
+    /// administrator, no gap in the sound (both crossfade).
+    pub(crate) fn play_with_apo(&mut self, apo: bool, cx: &mut Context<Self>) {
+        if self.model.play_with_apo == apo {
+            return;
+        }
+        self.model.play_with_apo = apo;
+        self.model.mark_dirty();
+        self.changed(cx);
     }
 
     /// Puts rustyeq's own engine on the device Windows plays through, or takes it off (Windows asks for administrator

@@ -101,6 +101,15 @@ pub fn config_text_with(tone: &Tone, sp: Option<&Speaker>, correction: &[crate::
     text
 }
 
+/// The same text for Equalizer APO's pre-mix copy only: `Stage: pre-mix` after the header. Its post-mix copy (if any)
+/// then filters nothing, so the tone is still applied once.
+pub fn in_pre_mix(text: &str) -> String {
+    match text.split_once("\r\n") {
+        Some((header, rest)) if header == HEADER => format!("{header}\r\nStage: pre-mix\r\n{rest}"),
+        _ => format!("Stage: pre-mix\r\n{text}"),
+    }
+}
+
 fn is_number(s: &str) -> bool {
     let digits = s.strip_prefix('-').unwrap_or(s);
     let (whole, frac) = digits.split_once('.').unwrap_or((digits, "0"));
@@ -123,7 +132,7 @@ pub fn validate(text: &str) -> Result<(), ConfigError> {
     if !text.is_ascii() {
         return Err(ConfigError::NotAscii);
     }
-    let mut settings = text.lines().map(str::trim_end).filter(|l| !l.is_empty() && !l.starts_with('#'));
+    let mut settings = text.lines().map(str::trim_end).filter(|l| !l.is_empty() && !l.starts_with('#') && *l != "Stage: pre-mix");
     if !settings.next().is_some_and(is_preamp) {
         return Err(ConfigError::NoPreamp);
     }
@@ -146,6 +155,15 @@ mod tests {
     fn lines(m: Mode) -> Vec<String> {
         let sp = builtin().remove(0);
         config_text(&Tone::owners(), Some(&sp), m, Some(48000.0)).lines().map(str::to_owned).collect()
+    }
+
+    #[test]
+    fn a_tone_for_the_pre_mix_copy_says_so_once_and_still_validates() {
+        let text = in_pre_mix(&config_text(&Tone::owners(), None, Mode::Normal, Some(48000.0)));
+        let l: Vec<&str> = text.lines().collect();
+        assert_eq!((l[0], l[1]), (HEADER, "Stage: pre-mix"));
+        assert!(l[2].starts_with("Preamp: "));
+        assert_eq!(validate(&text), Ok(()));
     }
 
     #[test]
