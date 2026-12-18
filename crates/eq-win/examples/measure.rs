@@ -10,14 +10,17 @@ use std::time::{Duration, Instant};
 use windows::Win32::Media::Audio::*;
 use windows::Win32::System::Com::*;
 
-const AMP: f64 = 0.1;
+/// `MEASURE_AMP` plays louder, even above full scale (shared-mode float may exceed 1.0), to see what limits it.
+fn amp() -> f64 {
+    std::env::var("MEASURE_AMP").ok().and_then(|v| v.parse().ok()).unwrap_or(0.1)
+}
 
 fn main() -> windows::core::Result<()> {
     let freqs: Vec<f64> = std::env::args().skip(1).filter_map(|a| a.parse().ok()).collect();
     let freqs = if freqs.is_empty() { vec![450.0, 1000.0, 7000.0] } else { freqs };
     for f in freqs {
         let (l, r) = unsafe { measure(f)? };
-        let db = |a: f64| if a > 1e-7 { format!("{:+6.1} dB", 20.0 * (a / AMP).log10()) } else { "  silent".into() };
+        let db = |a: f64| if a > 1e-7 { format!("{:+6.1} dB", 20.0 * (a / amp()).log10()) } else { "  silent".into() };
         println!("{f:>6} Hz   left {}   right {}", db(l), db(r));
     }
     Ok(())
@@ -47,7 +50,7 @@ unsafe fn measure(f: f64) -> windows::core::Result<(f64, f64)> {
             let p = render.GetBuffer(frames)? as *mut f32;
             let out = std::slice::from_raw_parts_mut(p, frames as usize * ch);
             for fr in out.chunks_exact_mut(ch) {
-                let s = (AMP * (std::f64::consts::TAU * f * n as f64 / rate as f64).sin()) as f32;
+                let s = (amp() * (std::f64::consts::TAU * f * n as f64 / rate as f64).sin()) as f32;
                 fr.fill(0.0);
                 fr[0] = s; // left only
                 n += 1;
