@@ -921,13 +921,6 @@
   "en": "Or use Equalizer APO"
  },
  {
-  "id": "9ffa56bf",
-  "key": "Ayarlar",
-  "tr": "Ayarlar",
-  "en": "Settings",
-  "note": "button in the window's header that opens the settings menu"
- },
- {
   "id": "34691c46",
   "key": "Dil",
   "tr": "Dil",

@@ -615,7 +615,8 @@ fn tone_rows(view: &mut EqWindow, cx: &mut Context<EqWindow>) -> Div {
 /// The open menu, over everything: a sheet that takes every press outside the panel and closes it.
 pub fn overlay(view: &mut EqWindow, cx: &mut Context<EqWindow>) -> Option<Stateful<Div>> {
     let menu = view.menu?;
-    let anchor = view.menu_anchor[menu as usize].get();
+    // the language menu opens from Settings (it has no button of its own in the header): under the gear
+    let anchor = view.menu_anchor[if menu == Menu::Language { Menu::Settings } else { menu } as usize].get();
     let rows = match menu {
         Menu::Speaker => {
             let (top, searching) = headphone_rows(view, cx);

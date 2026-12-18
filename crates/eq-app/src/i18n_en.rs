@@ -146,7 +146,6 @@ pub static EN: &[(&str, &str)] = &[
     ("Kur", "Install"),
     ("Kaldır", "Remove"),
     ("Ya da Equalizer APO'yu kullan", "Or use Equalizer APO"),
-    ("Ayarlar", "Settings"),
     ("Dil", "Language"),
     ("Ses motoru", "Sound engine"),
     ("Equalizer APO'yu da kullan", "Use Equalizer APO too"),

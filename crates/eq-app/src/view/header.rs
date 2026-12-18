@@ -40,7 +40,8 @@ fn window_button(id: &'static str, icon: IconName, area: WindowControlArea) -> S
         .child(Icon::new(icon).small())
 }
 
-/// The settings button, beside the language's: a small glass pill with the word.
+/// The settings button: a gear on a round glass button like the window's own, as wide in every language (a word there ran
+/// the header into the window's buttons). The language is the menu's first line.
 fn settings_chip(view: &EqWindow, cx: &mut Context<EqWindow>) -> Stateful<Div> {
     let probe = view.menu_anchor[Menu::Settings as usize].clone();
     div()
@@ -50,58 +51,22 @@ fn settings_chip(view: &EqWindow, cx: &mut Context<EqWindow>) -> Stateful<Div> {
         .flex_shrink_0()
         .items_center()
         .justify_center()
+        .w(px(WINDOW_BUTTON))
         .h(px(WINDOW_BUTTON))
-        .px(px(10.))
         .rounded_full()
         .cursor_pointer()
         .bg(rgba(0xffffff0f))
         .border_1()
         .border_color(rgba(0xffffff1c))
         .text_color(rgba(ASH_DIM))
-        .text_size(px(12.5))
-        .font_weight(FontWeight::SEMIBOLD)
+        .text_size(px(16.))
         .hover(|style| style.bg(rgba(0xffffff2b)).text_color(rgb(ASH)))
         .child(canvas(move |b, _, _| probe.set(b), |_, _, _, _| {}).absolute().top_0().left_0().size_full())
-        .child(t!("Ayarlar"))
+        .child("\u{2699}")
         .on_mouse_down(
             MouseButton::Left,
             cx.listener(|v, _: &MouseDownEvent, window, cx| {
                 v.toggle_menu(Menu::Settings, window, cx);
-                cx.stop_propagation(); // the header is the title bar: a press here must not start dragging the window
-            }),
-        )
-}
-
-/// The language button: the language's short code on a small glass pill; pressing it opens the language menu.
-fn language_chip(view: &EqWindow, cx: &mut Context<EqWindow>) -> Stateful<Div> {
-    let probe = view.menu_anchor[Menu::Language as usize].clone();
-    let code = crate::i18n::active().code();
-    let short = code.split('-').next().unwrap_or(code).to_uppercase();
-    div()
-        .id("language")
-        .relative()
-        .flex()
-        .flex_shrink_0()
-        .items_center()
-        .justify_center()
-        .h(px(WINDOW_BUTTON))
-        .min_w(px(WINDOW_BUTTON + 6.0))
-        .px(px(8.))
-        .rounded_full()
-        .cursor_pointer()
-        .bg(rgba(0xffffff0f))
-        .border_1()
-        .border_color(rgba(0xffffff1c))
-        .text_color(rgba(ASH_DIM))
-        .text_size(px(12.5))
-        .font_weight(FontWeight::SEMIBOLD)
-        .hover(|style| style.bg(rgba(0xffffff2b)).text_color(rgb(ASH)))
-        .child(canvas(move |b, _, _| probe.set(b), |_, _, _, _| {}).absolute().top_0().left_0().size_full())
-        .child(short)
-        .on_mouse_down(
-            MouseButton::Left,
-            cx.listener(|v, _: &MouseDownEvent, window, cx| {
-                v.toggle_menu(Menu::Language, window, cx);
                 cx.stop_propagation(); // the header is the title bar: a press here must not start dragging the window
             }),
         )
@@ -180,7 +145,7 @@ pub fn header(view: &mut EqWindow, window: &mut Window, cx: &mut Context<EqWindo
             .flex_1()
             .h_full()
             .pl(px(SIDE))
-            .pr(px(4.))
+            .pr(px(10.))
             .gap(px(12.))
             .items_center()
             .child(
@@ -241,8 +206,7 @@ pub fn header(view: &mut EqWindow, window: &mut Window, cx: &mut Context<EqWindo
                     }),
                 ),
             )
-            .child(settings_chip(view, cx))
-            .child(language_chip(view, cx)),
+            .child(settings_chip(view, cx)),
     );
     h_flex().id("header").w_full().h(px(HEADER_H)).flex_shrink_0().child(bar).child(window_buttons(window))
 }
