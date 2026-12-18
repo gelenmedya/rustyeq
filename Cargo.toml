@@ -1,6 +1,6 @@
 [workspace]
 resolver = "3"
-members = ["crates/eq-core", "crates/eq-win", "crates/eq-draw", "crates/eq-app"]
+members = ["crates/eq-core", "crates/eq-win", "crates/eq-draw", "crates/eq-app", "crates/eq-dsp", "crates/eq-apo", "crates/eq-setup"]
 exclude = ["vendor/velopack"]
 
 [workspace.package]
@@ -13,6 +13,8 @@ publish = false
 eq-core = { path = "crates/eq-core" }
 eq-win = { path = "crates/eq-win" }
 eq-draw = { path = "crates/eq-draw" }
+eq-dsp = { path = "crates/eq-dsp" }
+eq-setup = { path = "crates/eq-setup" }
 gpui-kit = "=0.9.0"
 anyhow = "1"
 log = "0.4"
@@ -23,6 +25,7 @@ tiny-skia = "0.11"
 windows = { version = "0.62", features = [
     "Win32_Foundation",
     "Win32_Media_Audio",
+    "Win32_Media_Audio_Apo",
     "Win32_System_Com",
     "Win32_System_Com_StructuredStorage",
     "Win32_System_Variant",

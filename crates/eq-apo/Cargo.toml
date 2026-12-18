@@ -1,0 +1,18 @@
+[package]
+name = "eq-apo"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+publish.workspace = true
+
+# The rustyeq engine: an Audio Processing Object (a COM DLL) that Windows' audio engine (audiodg.exe) loads for an output
+# device, running eq-dsp on everything the device plays.
+[lib]
+name = "rustyeq_apo"
+crate-type = ["cdylib", "rlib"]
+
+[dependencies]
+eq-dsp.workspace = true
+eq-setup.workspace = true
+windows.workspace = true
+windows-core = "0.62"

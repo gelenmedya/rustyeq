@@ -1,0 +1,10 @@
+[package]
+name = "eq-dsp"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+publish.workspace = true
+
+# The real-time sound path of the rustyeq engine: a tone as text, its filters designed for a sample rate, and an engine
+# that runs them on interleaved float buffers without allocating, locking or calling the system. No Windows in here.
+[dependencies]
