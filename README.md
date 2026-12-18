@@ -83,9 +83,13 @@ Windows 10 or 11 is required. rustyeq updates itself from the releases here.
 **Plugged your sound card into another USB port?** Windows then registers it as a new device: install the engine on it
 from the engine menu (the dot in the header).
 
-**Already using Equalizer APO?** rustyeq keeps working with it. On a device that has both, the engine takes Equalizer
-APO's post-mix place (and puts it back when removed), and the menu's **Played by** chooses which of the two applies the
-tone, at once, to compare them.
+**Already using Equalizer APO?** rustyeq can keep using it: **Settings › Use Equalizer APO too**. Off (the default),
+an installed Equalizer APO is given a flat setup so it adds nothing. On a device that has both, the engine takes Equalizer
+APO's post-mix place (and puts it back when removed), and with the setting on, the engine menu's **Played by** chooses
+which of the two applies the tone, at once, to compare them.
+
+**Install the engine on another output** from the engine menu (the dot in the header): every output plugged in is listed
+there with the engine's state and an **Install** or **Remove** button.
 
 **From rustyfiles' add-on store:** in [rustyfiles](https://github.com/gelenmedya/rustyfiles), Settings › Add-ons › rustyeq ›
 **Install**. The store updates this copy, and rustyeq doesn't check for updates on its own.

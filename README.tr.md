@@ -83,9 +83,13 @@ Windows 10 ya da 11 gerekir. Uygulama kendini buradaki sürümlerden günceller.
 **Ses kartını başka bir USB girişine mi taktın?** Windows onu yeni bir aygıt olarak kaydeder: motoru motor menüsünden
 (başlıktaki nokta) ona da kur.
 
-**Equalizer APO zaten kurulu mu?** rustyeq onunla da çalışır. İkisinin bulunduğu aygıtta motor, Equalizer APO'nun
-karıştırma sonrası yerini alır (kaldırılınca geri koyar). Menüdeki **Tonu çalan** seçimiyle tonu ikisinden hangisinin
-uygulayacağını anında seçip karşılaştırabilirsin.
+**Equalizer APO zaten kurulu mu?** rustyeq onu kullanmaya devam edebilir: **Ayarlar › Equalizer APO'yu da kullan**.
+Kapalıyken (varsayılan) kurulu Equalizer APO'ya düz ayar yazılır, sese bir şey katmaz. İkisinin bulunduğu aygıtta motor,
+Equalizer APO'nun karıştırma sonrası yerini alır (kaldırılınca geri koyar). Ayar açıkken motor menüsündeki **Tonu çalan**
+seçimiyle tonu ikisinden hangisinin uygulayacağını anında seçip karşılaştırabilirsin.
+
+**Motoru başka bir çıkışa kurmak** için motor menüsünü (başlıktaki nokta) aç: bağlı her çıkış, motorun ondaki durumu ve
+**Kur** ya da **Kaldır** düğmesiyle orada listelenir.
 
 **rustyfiles'ın eklenti mağazasından:** [rustyfiles](https://github.com/gelenmedya/rustyfiles)'ta Ayarlar › Eklentiler ›
 rustyeq › **Kur**. Bu kopyayı mağaza günceller, rustyeq kendi güncelleme denetimini yapmaz.
