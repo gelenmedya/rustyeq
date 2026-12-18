@@ -101,12 +101,14 @@ pub fn config_text_with(tone: &Tone, sp: Option<&Speaker>, correction: &[crate::
     text
 }
 
-/// The same text for Equalizer APO's pre-mix copy only: `Stage: pre-mix` after the header. Its post-mix copy (if any)
-/// then filters nothing, so the tone is still applied once.
-pub fn in_pre_mix(text: &str) -> String {
+/// The same text for one of Equalizer APO's stages only (`pre-mix` or `post-mix`): `Stage:` after the header.
+/// Measured on build 26300: where rustyeq's engine took the post-mix slot, Equalizer APO's pre-mix copy applies the
+/// tone by itself (it does so wherever its own post-mix copy is missing), so with both on a device the engine's turn
+/// needs `Stage: post-mix`, or the tone is applied twice.
+pub fn in_stage(text: &str, stage: &str) -> String {
     match text.split_once("\r\n") {
-        Some((header, rest)) if header == HEADER => format!("{header}\r\nStage: pre-mix\r\n{rest}"),
-        _ => format!("Stage: pre-mix\r\n{text}"),
+        Some((header, rest)) if header == HEADER => format!("{header}\r\nStage: {stage}\r\n{rest}"),
+        _ => format!("Stage: {stage}\r\n{text}"),
     }
 }
 
@@ -132,7 +134,7 @@ pub fn validate(text: &str) -> Result<(), ConfigError> {
     if !text.is_ascii() {
         return Err(ConfigError::NotAscii);
     }
-    let mut settings = text.lines().map(str::trim_end).filter(|l| !l.is_empty() && !l.starts_with('#') && *l != "Stage: pre-mix");
+    let mut settings = text.lines().map(str::trim_end).filter(|l| !l.is_empty() && !l.starts_with('#') && *l != "Stage: pre-mix" && *l != "Stage: post-mix");
     if !settings.next().is_some_and(is_preamp) {
         return Err(ConfigError::NoPreamp);
     }
@@ -158,10 +160,10 @@ mod tests {
     }
 
     #[test]
-    fn a_tone_for_the_pre_mix_copy_says_so_once_and_still_validates() {
-        let text = in_pre_mix(&config_text(&Tone::owners(), None, Mode::Normal, Some(48000.0)));
+    fn a_tone_for_one_stage_says_so_once_and_still_validates() {
+        let text = in_stage(&config_text(&Tone::owners(), None, Mode::Normal, Some(48000.0)), "post-mix");
         let l: Vec<&str> = text.lines().collect();
-        assert_eq!((l[0], l[1]), (HEADER, "Stage: pre-mix"));
+        assert_eq!((l[0], l[1]), (HEADER, "Stage: post-mix"));
         assert!(l[2].starts_with("Preamp: "));
         assert_eq!(validate(&text), Ok(()));
     }

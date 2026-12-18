@@ -698,11 +698,13 @@ impl Model {
         self.own_engine && self.play_with_apo
     }
 
-    /// The tone as text for the way it is being listened to. When Equalizer APO is to play it beside the own engine, in
-    /// its pre-mix copy: the engine took the post-mix slot, and Equalizer APO's pre-mix copy filters nothing unless told.
+    /// The tone as text for the way it is being listened to. With the own engine in use and playing, only for Equalizer
+    /// APO's post-mix copy: on the engine's device it has none, and its pre-mix copy would otherwise apply the tone a
+    /// second time (measured: the tone twice, bass +12 dB). With Equalizer APO playing, the plain text: its pre-mix copy
+    /// takes it there by itself.
     pub fn text(&self) -> String {
         let text = eq_core::config::config_text_with(&self.tone, self.speaker.as_ref(), self.correction(), self.mode(), self.device_rate);
-        if self.apo_plays() { eq_core::config::in_pre_mix(&text) } else { text }
+        if self.own_engine && !self.play_with_apo { eq_core::config::in_stage(&text, "post-mix") } else { text }
     }
 
     /// The same, for rustyeq's own engine: flat while Equalizer APO plays the tone.
@@ -770,9 +772,9 @@ mod tests {
     fn with_both_engines_on_a_device_exactly_one_plays_the_tone() {
         let mut x = m();
         x.own_engine = true;
-        assert!(!x.text().contains("Stage:") && !x.program().main.is_empty(), "the engine plays, Equalizer APO's pre-mix copy does nothing");
+        assert!(x.text().contains("\r\nStage: post-mix\r\n") && !x.program().main.is_empty(), "the engine plays, Equalizer APO's pre-mix copy is told to keep out");
         x.play_with_apo = true;
-        assert!(x.text().contains("\r\nStage: pre-mix\r\n") && x.program() == eq_dsp::Program::flat(), "Equalizer APO plays, the engine is flat");
+        assert!(!x.text().contains("Stage:") && x.program() == eq_dsp::Program::flat(), "Equalizer APO plays (its pre-mix copy), the engine is flat");
         x.own_engine = false;
         assert!(!x.text().contains("Stage:"), "without the engine the choice means nothing: Equalizer APO as always");
         assert!(Model::new(&x.settings(), Engine::Ready, None).play_with_apo, "the choice is remembered");
