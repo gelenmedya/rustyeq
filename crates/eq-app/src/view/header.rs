@@ -40,6 +40,38 @@ fn window_button(id: &'static str, icon: IconName, area: WindowControlArea) -> S
         .child(Icon::new(icon).small())
 }
 
+/// The settings button, beside the language's: a small glass pill with the word.
+fn settings_chip(view: &EqWindow, cx: &mut Context<EqWindow>) -> Stateful<Div> {
+    let probe = view.menu_anchor[Menu::Settings as usize].clone();
+    div()
+        .id("settings")
+        .relative()
+        .flex()
+        .flex_shrink_0()
+        .items_center()
+        .justify_center()
+        .h(px(WINDOW_BUTTON))
+        .px(px(10.))
+        .rounded_full()
+        .cursor_pointer()
+        .bg(rgba(0xffffff0f))
+        .border_1()
+        .border_color(rgba(0xffffff1c))
+        .text_color(rgba(ASH_DIM))
+        .text_size(px(12.5))
+        .font_weight(FontWeight::SEMIBOLD)
+        .hover(|style| style.bg(rgba(0xffffff2b)).text_color(rgb(ASH)))
+        .child(canvas(move |b, _, _| probe.set(b), |_, _, _, _| {}).absolute().top_0().left_0().size_full())
+        .child(t!("Ayarlar"))
+        .on_mouse_down(
+            MouseButton::Left,
+            cx.listener(|v, _: &MouseDownEvent, window, cx| {
+                v.toggle_menu(Menu::Settings, window, cx);
+                cx.stop_propagation(); // the header is the title bar: a press here must not start dragging the window
+            }),
+        )
+}
+
 /// The language button: the language's short code on a small glass pill; pressing it opens the language menu.
 fn language_chip(view: &EqWindow, cx: &mut Context<EqWindow>) -> Stateful<Div> {
     let probe = view.menu_anchor[Menu::Language as usize].clone();
@@ -208,6 +240,7 @@ pub fn header(view: &mut EqWindow, window: &mut Window, cx: &mut Context<EqWindo
                     }),
                 ),
             )
+            .child(settings_chip(view, cx))
             .child(language_chip(view, cx)),
     );
     h_flex().id("header").w_full().h(px(HEADER_H)).flex_shrink_0().child(bar).child(window_buttons(window))

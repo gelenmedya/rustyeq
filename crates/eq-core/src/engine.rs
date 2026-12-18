@@ -26,6 +26,11 @@ fn stages(l: &[Stage]) -> Vec<eq_dsp::Stage> {
 /// The program for a tone over a correction for the output device, listened to in `mode`. `Cookbook` filters, so that the
 /// sound is the curve the window draws (eq-core's response uses the same formulas).
 pub fn program(tone: &Tone, sp: Option<&Speaker>, correction: &[Band], mode: Mode, device_rate: Option<f64>) -> Program {
+    program_with(tone, sp, correction, mode, device_rate, Design::Cookbook)
+}
+
+/// The same, with the filter design chosen (`Matched` keeps peaks and shelves near Nyquist the analog shape).
+pub fn program_with(tone: &Tone, sp: Option<&Speaker>, correction: &[Band], mode: Mode, device_rate: Option<f64>, design: Design) -> Program {
     let chain: Chain = tone.chain_with(sp, correction);
     let (mode, preamp_db) = match mode {
         Mode::Flat => (eq_dsp::Mode::Flat, 0.0),
@@ -35,7 +40,7 @@ pub fn program(tone: &Tone, sp: Option<&Speaker>, correction: &[Band], mode: Mod
     };
     let runs = matches!(mode, eq_dsp::Mode::Normal | eq_dsp::Mode::Delta);
     let take = |l: &[Stage]| if runs { stages(l) } else { Vec::new() };
-    Program { mode, preamp_db, design: Design::Cookbook, pre: take(&chain.pre), main: take(&chain.main), side: take(&chain.side) }
+    Program { mode, preamp_db, design, pre: take(&chain.pre), main: take(&chain.main), side: take(&chain.side) }
 }
 
 #[cfg(test)]

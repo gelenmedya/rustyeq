@@ -19,7 +19,7 @@ fn small(id: &'static str, label: &'static str, primary: bool) -> Stateful<Div> 
 /// device change is waiting for a restart.
 fn device_strip(view: &mut EqWindow, cx: &mut Context<EqWindow>) -> Option<Div> {
     use eq_win::devices::Coverage;
-    if view.banner_closed || view.model.engine == Engine::Missing {
+    if view.banner_closed || view.model.engine == Engine::Missing || !view.model.use_apo {
         return None;
     }
     let not_covered = view.outputs.coverage() == Coverage::NotCovered;
@@ -74,13 +74,21 @@ pub fn missing(view: &mut EqWindow, cx: &mut Context<EqWindow>) -> Div {
     if let Some(e) = &view.own_error {
         panel = panel.child(div().text_size(px(13.)).text_color(rgba(ASH_DIM)).child(format!("{}: {e}", t!("Olmadı"))));
     }
-    panel.child(small("download", t!("Ya da Equalizer APO'yu kullan: indirme sayfası"), false).mt(px(4.)).on_click(cx.listener(|_, _, _, cx| cx.open_url(DOWNLOAD_URL))))
+    // Equalizer APO as the other way: turned on here when it is installed, its download page when it is not
+    if view.model.engine != Engine::Missing {
+        panel.child(small("use-apo", t!("Ya da Equalizer APO'yu kullan"), false).mt(px(4.)).on_click(cx.listener(|v, _, _, cx| v.set_use_apo(true, cx))))
+    } else {
+        panel.child(small("download", t!("Ya da Equalizer APO'yu kullan: indirme sayfası"), false).mt(px(4.)).on_click(cx.listener(|_, _, _, cx| cx.open_url(DOWNLOAD_URL))))
+    }
 }
 
 /// A strip over the top of the stage, when the engine is there but not doing what the window shows.
 pub fn strip(view: &mut EqWindow, cx: &mut Context<EqWindow>) -> Option<Div> {
     if let Some(row) = device_strip(view, cx) {
         return Some(row);
+    }
+    if !view.model.use_apo {
+        return None; // the strips below are all Equalizer APO's
     }
     let (text, action): (String, &'static str) = match &view.model.engine {
         Engine::NotOurs if view.banner_closed => return None,

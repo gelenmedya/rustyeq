@@ -652,13 +652,6 @@
   "en": "Windows plays through this device. Install Equalizer APO on it as well, then restart the computer."
  },
  {
-  "id": "39fe8b7d",
-  "key": "Ses çıkışları",
-  "tr": "Ses çıkışları",
-  "en": "Sound outputs",
-  "note": "a small heading in the output menu above the list of sound devices"
- },
- {
   "id": "3c29b41d",
   "key": "şu an çalan",
   "tr": "şu an çalan",
@@ -800,23 +793,11 @@
   "en": "Installing: Windows will ask for permission"
  },
  {
-  "id": "e6e4788c",
-  "key": "Bu aygıttan kaldır",
-  "tr": "Bu aygıttan kaldır",
-  "en": "Remove from this device"
- },
- {
   "id": "612dbd57",
   "key": "Yeniden kur",
   "tr": "Yeniden kur",
   "en": "Install again",
   "note": "button: install rustyeq's audio engine on the output device again, after something else replaced it"
- },
- {
-  "id": "2d8aa0d1",
-  "key": "Bu aygıta kur",
-  "tr": "Bu aygıta kur",
-  "en": "Install on this device"
  },
  {
   "id": "3b330bb2",
@@ -880,5 +861,127 @@
   "key": "Ya da Equalizer APO'yu kullan: indirme sayfası",
   "tr": "Ya da Equalizer APO'yu kullan: indirme sayfası",
   "en": "Or use Equalizer APO: its download page"
+ },
+ {
+  "id": "9924b3e0",
+  "key": "çalışıyor",
+  "tr": "çalışıyor",
+  "en": "running",
+  "note": "state of rustyeq's audio engine on one output device, under the device's name in a list"
+ },
+ {
+  "id": "07604639",
+  "key": "kurulu, ses bekliyor",
+  "tr": "kurulu, ses bekliyor",
+  "en": "installed, waiting for sound"
+ },
+ {
+  "id": "2b70d68b",
+  "key": "tonu okuyamadı",
+  "tr": "tonu okuyamadı",
+  "en": "could not read the tone"
+ },
+ {
+  "id": "20112811",
+  "key": "yerini başka efekt aldı",
+  "tr": "yerini başka efekt aldı",
+  "en": "another effect took its place"
+ },
+ {
+  "id": "571eb7ed",
+  "key": "korumalı ses açık",
+  "tr": "korumalı ses açık",
+  "en": "protected audio is on"
+ },
+ {
+  "id": "e7d40b66",
+  "key": "kurulu değil",
+  "tr": "kurulu değil",
+  "en": "not installed",
+  "note": "state of rustyeq's audio engine on one output device: it is not installed there"
+ },
+ {
+  "id": "d841e9cd",
+  "key": "Kur",
+  "tr": "Kur",
+  "en": "Install",
+  "note": "small button next to an output device: install rustyeq's audio engine on it"
+ },
+ {
+  "id": "56d96350",
+  "key": "Kaldır",
+  "tr": "Kaldır",
+  "en": "Remove",
+  "note": "small button next to an output device: remove rustyeq's audio engine from it"
+ },
+ {
+  "id": "cbe47626",
+  "key": "Ya da Equalizer APO'yu kullan",
+  "tr": "Ya da Equalizer APO'yu kullan",
+  "en": "Or use Equalizer APO"
+ },
+ {
+  "id": "9ffa56bf",
+  "key": "Ayarlar",
+  "tr": "Ayarlar",
+  "en": "Settings",
+  "note": "button in the window's header that opens the settings menu"
+ },
+ {
+  "id": "34691c46",
+  "key": "Dil",
+  "tr": "Dil",
+  "en": "Language",
+  "note": "heading in the settings menu above the interface language"
+ },
+ {
+  "id": "d1c8f066",
+  "key": "Ses motoru",
+  "tr": "Ses motoru",
+  "en": "Sound engine",
+  "note": "heading in the settings menu: which audio engine applies the tone (rustyeq's own, Equalizer APO)"
+ },
+ {
+  "id": "ae4a365a",
+  "key": "Equalizer APO'yu da kullan",
+  "tr": "Equalizer APO'yu da kullan",
+  "en": "Use Equalizer APO too"
+ },
+ {
+  "id": "eabbdbf4",
+  "key": "Kapalıyken ton yalnızca rustyeq motoruyla çalar; Equalizer APO kuruluysa ona düz ayar yazılır, sese bir şey katmaz.",
+  "tr": "Kapalıyken ton yalnızca rustyeq motoruyla çalar; Equalizer APO kuruluysa ona düz ayar yazılır, sese bir şey katmaz.",
+  "en": "Off, only rustyeq's engine plays the tone; an installed Equalizer APO is given a flat setup and adds nothing."
+ },
+ {
+  "id": "d4303703",
+  "key": "Filtre tasarımı",
+  "tr": "Filtre tasarımı",
+  "en": "Filter design",
+  "note": "heading in the settings menu: how the equalizer's filters are computed (classic or matched)"
+ },
+ {
+  "id": "04e1a8a5",
+  "key": "Klasik: Equalizer APO ile aynı",
+  "tr": "Klasik: Equalizer APO ile aynı",
+  "en": "Classic: the same as Equalizer APO"
+ },
+ {
+  "id": "86b10db1",
+  "key": "Eşlenmiş: tizlerde analog eğriye sadık",
+  "tr": "Eşlenmiş: tizlerde analog eğriye sadık",
+  "en": "Matched: true to the analog curve in the treble"
+ },
+ {
+  "id": "967a38aa",
+  "key": "Eşlenmiş tasarım 10 kHz üstündeki tepe ve rafları çizildikleri biçimde tutar; yalnızca rustyeq motorunda.",
+  "tr": "Eşlenmiş tasarım 10 kHz üstündeki tepe ve rafları çizildikleri biçimde tutar; yalnızca rustyeq motorunda.",
+  "en": "The matched design keeps peaks and shelves above 10 kHz the shape they are drawn; rustyeq's engine only."
+ },
+ {
+  "id": "0621f7cc",
+  "key": "Motorun kayıt klasörünü aç",
+  "tr": "Motorun kayıt klasörünü aç",
+  "en": "Open the engine's log folder"
  }
 ]

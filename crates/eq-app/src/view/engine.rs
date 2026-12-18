@@ -29,7 +29,7 @@ impl EqWindow {
     }
 
     pub(crate) fn engine_status(&self) -> Status {
-        status(&self.model.engine, &self.outputs, self.restart_needed(), &self.own_heard(), crate::own_engine::in_use(&self.own), self.model.apo_plays())
+        status(&self.model.engine, &self.outputs, self.restart_needed(), &self.own_heard(), crate::own_engine::in_use(&self.own), self.model.apo_plays(), self.model.use_apo)
     }
 
     /// rustyeq's own engine on the device Windows plays through.
@@ -65,10 +65,36 @@ impl EqWindow {
         self.changed(cx);
     }
 
-    /// Puts rustyeq's own engine on the device Windows plays through, or takes it off (Windows asks for administrator
-    /// rights; Windows' audio restarts, a second of silence).
+    /// Uses Equalizer APO too, or not (Settings). Not used, its config is written flat at the next write.
+    pub(crate) fn set_use_apo(&mut self, on: bool, cx: &mut Context<Self>) {
+        if self.model.use_apo == on {
+            return;
+        }
+        self.model.use_apo = on;
+        self.model.mark_dirty();
+        self.changed(cx);
+    }
+
+    /// The engine's filters matched to the analog curve, or the cookbook's (Settings).
+    pub(crate) fn set_matched_filters(&mut self, on: bool, cx: &mut Context<Self>) {
+        if self.model.matched_filters == on {
+            return;
+        }
+        self.model.matched_filters = on;
+        self.model.mark_dirty();
+        self.changed(cx);
+    }
+
+    /// Puts rustyeq's own engine on the device Windows plays through, or takes it off.
     pub(crate) fn set_up_own_engine(&mut self, install: bool, cx: &mut Context<Self>) {
-        let Some(id) = self.outputs.default_id.clone() else { return };
+        if let Some(id) = self.outputs.default_id.clone() {
+            self.set_up_own_engine_on(id, install, cx);
+        }
+    }
+
+    /// Puts rustyeq's own engine on an output device (its endpoint id), or takes it off. Windows asks for administrator
+    /// rights; its audio restarts, a second of silence.
+    pub(crate) fn set_up_own_engine_on(&mut self, id: String, install: bool, cx: &mut Context<Self>) {
         if self.own_busy {
             return;
         }
@@ -138,6 +164,9 @@ impl EqWindow {
 /// Equalizer APO does (it alone is there, or it was chosen), and rustyeq's engine too when neither is installed yet: that
 /// is the one the window offers.
 pub(crate) fn engine_name(view: &EqWindow) -> &'static str {
+    if !view.model.use_apo {
+        return t!("rustyeq motoru");
+    }
     let own_here = view.own_heard() != crate::own_engine::Heard::NotInstalled;
     let apo_plays = if own_here { view.model.play_with_apo } else { view.model.engine != crate::model::Engine::Missing };
     if apo_plays { "Equalizer APO" } else { t!("rustyeq motoru") }

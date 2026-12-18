@@ -147,6 +147,9 @@ impl Server {
             }
             return model.settings().save_in(&self.config_dir).map_err(|e| format!("the settings could not be saved: {e}"));
         }
+        if !model.use_apo {
+            return Err("rustyeq's engine is not installed yet. Ask the person to open rustyeq and press \"Install rustyeq's engine\" (or to turn Equalizer APO on in its Settings); nothing was changed.".into());
+        }
         let apo = match (&model.engine, &self.apo) {
             (Engine::Ready, Some(apo)) => apo,
             (Engine::Missing, _) | (_, None) => return Err("Equalizer APO is not installed on this computer. rustyeq needs it: https://sourceforge.net/projects/equalizerapo/".into()),
@@ -367,6 +370,8 @@ mod tests {
     fn server(ours: bool) -> (tempfile::TempDir, tempfile::TempDir, Server) {
         let (config, apo) = (tempfile::tempdir().unwrap(), tempfile::tempdir().unwrap());
         std::fs::write(apo.path().join("config.txt"), if ours { "Include: rustyeq.txt\r\n" } else { "Include: peace.txt\r\n" }).unwrap();
+        // these tests write for Equalizer APO: it is used, as Settings would have it
+        Settings { use_apo: true, ..Settings::default() }.save_in(config.path()).unwrap();
         let server = Server { config_dir: config.path().to_owned(), apo: Some(Apo::at(apo.path().to_owned(), apo.path().to_owned())), own_engine: false };
         (config, apo, server)
     }
@@ -411,6 +416,15 @@ mod tests {
     }
 
     #[test]
+    fn with_no_engine_of_rustyeq_installed_nothing_is_changed_and_the_answer_says_why() {
+        let (config, apo, s) = server(true);
+        Settings::default().save_in(config.path()).unwrap(); // Equalizer APO not used, the engine not installed
+        let (answer, failed) = call(&s, "set_tone", json!({ "bass_db": 3 }));
+        assert!(failed && answer.to_string().contains("Install rustyeq's engine"), "{answer}");
+        assert!(!apo.path().join("rustyeq.txt").exists());
+    }
+
+    #[test]
     fn a_change_is_written_for_the_engine_and_remembered_like_one_made_by_hand() {
         let (config, apo, s) = server(true);
         let (before, failed) = call(&s, "get_tone", json!({}));
@@ -439,10 +453,12 @@ mod tests {
     #[test]
     fn nothing_is_changed_on_a_machine_that_has_not_handed_the_engine_over() {
         let (config, apo, s) = server(false);
+        let settings_before = std::fs::read_to_string(config.path().join("settings.toml")).unwrap();
         let (said, failed) = call(&s, "set_tone", json!({ "bass_db": 6 }));
         assert!(failed);
         assert!(said.as_str().unwrap().contains("Tonu aç"), "it says what the person has to do: {said}");
-        assert!(!apo.path().join("rustyeq.txt").exists() && !config.path().join("settings.toml").exists());
+        assert!(!apo.path().join("rustyeq.txt").exists());
+        assert_eq!(std::fs::read_to_string(config.path().join("settings.toml")).unwrap(), settings_before, "the settings are not touched");
         assert_eq!(std::fs::read_to_string(apo.path().join("config.txt")).unwrap(), "Include: peace.txt\r\n", "and the engine's own file is never touched");
         let (state, failed) = call(&s, "get_tone", json!({}));
         assert!(!failed && state["engine"] == "not handed to rustyeq yet", "reading still works");

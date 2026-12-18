@@ -19,6 +19,7 @@ pub(crate) enum Menu {
     Tone,
     Engine,
     Language,
+    Settings,
 }
 
 const PANEL_W: f32 = 372.0;
@@ -48,7 +49,7 @@ impl EqWindow {
                     self.name_input = Some(input);
                 }
             }
-            Menu::Language => {}
+            Menu::Language | Menu::Settings => {}
             Menu::Engine => {
                 self.outputs = eq_win::devices::outputs();
                 self.selector_error = None;
@@ -244,14 +245,16 @@ fn engine_rows(view: &mut EqWindow, cx: &mut Context<EqWindow>) -> Div {
             .child(div().mt(px(6.)).flex_shrink_0().w(px(9.)).h(px(9.)).rounded_full().bg(rgb(super::engine::dot_colour(status.level))))
             .child(div().flex_1().min_w_0().text_size(px(15.)).font_weight(FontWeight::SEMIBOLD).child(status.headline.clone())),
     );
-    if not_covered {
+    let use_apo = view.model.use_apo;
+    if use_apo && not_covered && view.own_heard() == crate::own_engine::Heard::NotInstalled {
         list = list.child(note(t!("Windows sesi bu aygıttan çalıyor. Equalizer APO'yu ona da kur, sonra bilgisayarı yeniden başlat.").to_owned()).pb(px(6.)));
     }
     list = own_engine_rows(view, list, cx);
-    if view.model.engine == crate::model::Engine::Missing {
+    // Equalizer APO's part only when it is used (Settings)
+    if !use_apo || view.model.engine == crate::model::Engine::Missing {
         return list;
     }
-    list = list.child(rule()).child(note(t!("Ses çıkışları").to_owned()).pt(px(4.)).pb(px(2.)));
+    list = list.child(rule()).child(note("Equalizer APO".to_owned()).pt(px(4.)).pb(px(2.)));
     let default = view.outputs.default_id.clone();
     for (n, d) in view.outputs.devices.iter().filter(|d| d.present).enumerate() {
         list = list.child(
@@ -317,7 +320,6 @@ fn own_engine_rows(view: &mut EqWindow, list: Div, cx: &mut Context<EqWindow>) -
     use crate::own_engine::Heard;
     let note = |text: String| div().px(px(12.)).text_size(px(12.5)).text_color(rgba(ASH_DIM)).child(text);
     let heard = view.own_heard();
-    let installed = heard != Heard::NotInstalled;
     let mut list = list.child(rule()).child(note(t!("rustyeq motoru").to_owned()).pt(px(4.)).pb(px(2.)));
     let says = match &heard {
         Heard::Yes { rate, channels } => t!("Bu aygıtta çalışıyor: {R} Hz, {C} kanal").replace("{R}", &rate.to_string()).replace("{C}", &channels.to_string()),
@@ -330,31 +332,94 @@ fn own_engine_rows(view: &mut EqWindow, list: Div, cx: &mut Context<EqWindow>) -
     list = list.child(note(says).pb(px(4.)));
     // both engines on this device: either can play the tone, switched at once, to hear the difference
     let both = view.outputs.default_id.as_deref().and_then(|id| crate::own_engine::on_device(&view.own, id)).is_some_and(|d| d.active && d.eapo_pre_mix);
-    if both && view.model.engine == crate::model::Engine::Ready {
+    if both && view.model.use_apo && view.model.engine == crate::model::Engine::Ready {
         let apo = view.model.play_with_apo;
         list = list
             .child(note(t!("Tonu çalan").to_owned()).pt(px(2.)))
             .child(row("play-with-own", t!("rustyeq motoru"), !apo).on_click(cx.listener(|v, _, _, cx| v.play_with_apo(false, cx))))
             .child(row("play-with-apo", "Equalizer APO", apo).on_click(cx.listener(|v, _, _, cx| v.play_with_apo(true, cx))));
     }
-    let row = h_flex().px(px(12.)).py(px(6.)).gap(px(10.)).items_center();
-    let row = if view.own_busy {
-        row.child(note(t!("Kuruluyor: Windows izin isteyecek").to_owned()).px(px(0.)))
-    } else if installed {
-        row.child(small("own-engine-remove", t!("Bu aygıttan kaldır"), false).px(px(16.)).py(px(8.)).on_click(cx.listener(|v, _, _, cx| v.set_up_own_engine(false, cx))))
-            .when(heard == Heard::Displaced, |r| r.child(small("own-engine-reinstall", t!("Yeniden kur"), true).px(px(16.)).py(px(8.)).on_click(cx.listener(|v, _, _, cx| v.set_up_own_engine(true, cx)))))
-    } else if crate::own_engine::dll_beside_exe().is_some() {
-        // the engine rustyeq offers first, Equalizer APO or not
-        row.child(small("own-engine-install", t!("Bu aygıta kur"), true).px(px(16.)).py(px(8.)).on_click(cx.listener(|v, _, _, cx| v.set_up_own_engine(true, cx))))
-            .child(div().flex_1().min_w_0().text_size(px(12.5)).text_color(rgba(ASH_DIM)).child(t!("Yönetici izni ister. Windows sesi bir an kesilir.")))
+    // every output plugged in, with the engine's state on it and a button to put it on or take it off
+    let has_dll = crate::own_engine::dll_beside_exe().is_some();
+    let default = view.outputs.default_id.clone();
+    let devices: Vec<(String, String)> = view.outputs.devices.iter().filter(|d| d.present).map(|d| (d.id.clone(), d.name.clone())).collect();
+    for (n, (id, name)) in devices.into_iter().enumerate() {
+        let here = crate::own_engine::heard(&view.own, &id);
+        let playing = default.as_deref() == Some(id.as_str());
+        let state = match &here {
+            Heard::Yes { .. } => t!("çalışıyor"),
+            Heard::Waiting => t!("kurulu, ses bekliyor"),
+            Heard::BadTone(_) => t!("tonu okuyamadı"),
+            Heard::Displaced => t!("yerini başka efekt aldı"),
+            Heard::Protected => t!("korumalı ses açık"),
+            Heard::NotInstalled => t!("kurulu değil"),
+        };
+        let installed = here != Heard::NotInstalled;
+        let mut line = h_flex()
+            .id(("own-device", n))
+            .px(px(12.))
+            .py(px(5.))
+            .gap(px(10.))
+            .items_center()
+            .child(mark(installed && here != Heard::Displaced))
+            .child(
+                v_flex()
+                    .flex_1()
+                    .min_w_0()
+                    .child(div().truncate().text_size(px(14.5)).when(!installed, |t| t.text_color(rgba(ASH_DIM))).child(name))
+                    .child(div().text_size(px(12.)).text_color(if playing { rgb(YOLK) } else { rgba(ASH_DIM) }).child(if playing { format!("{} · {state}", t!("şu an çalan")) } else { state.to_owned() })),
+            );
+        if !view.own_busy && (installed || has_dll) {
+            if here == Heard::Displaced {
+                let id = id.clone();
+                line = line.child(small(("own-reinstall", n), t!("Yeniden kur"), true).on_click(cx.listener(move |v, _, _, cx| v.set_up_own_engine_on(id.clone(), true, cx))));
+            }
+            let (label, primary) = if installed { (t!("Kaldır"), false) } else { (t!("Kur"), playing) };
+            line = line.child(small(("own-setup", n), label, primary).on_click(cx.listener(move |v, _, _, cx| v.set_up_own_engine_on(id.clone(), !installed, cx))));
+        }
+        list = list.child(line);
+    }
+    list = list.child(note(if view.own_busy {
+        t!("Kuruluyor: Windows izin isteyecek").to_owned()
+    } else if has_dll {
+        t!("Yönetici izni ister. Windows sesi bir an kesilir.").to_owned()
     } else {
-        row.child(note(t!("Bu kopyada motor dosyası yok").to_owned()).px(px(0.)))
-    };
-    list = list.child(row);
+        t!("Bu kopyada motor dosyası yok").to_owned()
+    })
+    .pt(px(2.))
+    .pb(px(4.)));
     if let Some(e) = &view.own_error {
         list = list.child(note(format!("{}: {e}", t!("Olmadı"))).pb(px(4.)));
     }
     list
+}
+
+/// Settings: the language, Equalizer APO used or not, the engine's filter design, the engine's log folder.
+fn settings_rows(view: &mut EqWindow, cx: &mut Context<EqWindow>) -> Div {
+    let note = |text: String| div().px(px(12.)).text_size(px(12.5)).text_color(rgba(ASH_DIM)).child(text);
+    let heading = |text: &str| div().px(px(12.)).pt(px(8.)).pb(px(2.)).text_size(px(12.5)).text_color(rgba(ASH_DIM)).child(text.to_owned());
+    let lang = crate::i18n::active();
+    let (use_apo, matched) = (view.model.use_apo, view.model.matched_filters);
+    v_flex()
+        .child(heading(t!("Dil")))
+        .child(
+            row("settings-language", lang.native_name(), false)
+                .on_click(cx.listener(|v, _, window, cx| v.toggle_menu(Menu::Language, window, cx))),
+        )
+        .child(rule())
+        .child(heading(t!("Ses motoru")))
+        .child(row("settings-apo", t!("Equalizer APO'yu da kullan"), use_apo).on_click(cx.listener(move |v, _, _, cx| v.set_use_apo(!use_apo, cx))))
+        .child(note(t!("Kapalıyken ton yalnızca rustyeq motoruyla çalar; Equalizer APO kuruluysa ona düz ayar yazılır, sese bir şey katmaz.").to_owned()).pb(px(4.)))
+        .child(rule())
+        .child(heading(t!("Filtre tasarımı")))
+        .child(row("settings-cookbook", t!("Klasik: Equalizer APO ile aynı"), !matched).on_click(cx.listener(|v, _, _, cx| v.set_matched_filters(false, cx))))
+        .child(row("settings-matched", t!("Eşlenmiş: tizlerde analog eğriye sadık"), matched).on_click(cx.listener(|v, _, _, cx| v.set_matched_filters(true, cx))))
+        .child(note(t!("Eşlenmiş tasarım 10 kHz üstündeki tepe ve rafları çizildikleri biçimde tutar; yalnızca rustyeq motorunda.").to_owned()).pb(px(4.)))
+        .child(rule())
+        .child(action("settings-engine-log", t!("Motorun kayıt klasörünü aç")).on_click(cx.listener(|v, _, window, cx| {
+            let _ = std::process::Command::new("explorer").arg(eq_setup::layout::data_dir()).spawn();
+            v.close_menu(window, cx);
+        })))
 }
 
 /// The language menu: "same as Windows", then every language there is a file for, by its own name. Many lines, so it scrolls.
@@ -559,6 +624,7 @@ pub fn overlay(view: &mut EqWindow, cx: &mut Context<EqWindow>) -> Option<Statef
         Menu::Tone => tone_rows(view, cx),
         Menu::Engine => engine_rows(view, cx),
         Menu::Language => language_rows(view, cx),
+        Menu::Settings => settings_rows(view, cx),
     };
     Some(
         div()
@@ -574,7 +640,7 @@ pub fn overlay(view: &mut EqWindow, cx: &mut Context<EqWindow>) -> Option<Statef
                     .id("menu")
                     .absolute()
                     // the language chip is at the window's right edge: its menu hangs to the left of it
-                    .left(if menu == Menu::Language { anchor.right() - px(PANEL_W) } else { anchor.left() })
+                    .left(if matches!(menu, Menu::Language | Menu::Settings) { anchor.right() - px(PANEL_W) } else { anchor.left() })
                     .top(anchor.bottom() + px(6.))
                     .w(px(PANEL_W))
                     .p(px(8.))

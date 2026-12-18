@@ -46,6 +46,11 @@ pub struct Settings {
     /// Where rustyeq's own engine and Equalizer APO's pre-mix copy share the device: the tone is played by Equalizer APO
     /// instead of the engine (to compare the two).
     pub play_with_apo: bool,
+    /// Equalizer APO is used too (Settings): its config is written, its menu and messages shown. Off by default: rustyeq's
+    /// own engine plays the tone, and Equalizer APO, if installed, is given a flat config so it adds nothing.
+    pub use_apo: bool,
+    /// The engine's filters matched to the analog curve up to Nyquist (Vicanek) instead of the cookbook's (Settings).
+    pub matched_filters: bool,
     /// Last, because TOML wants tables after plain values.
     pub tone: Option<Tone>,
     pub headphone: Option<Headphone>,

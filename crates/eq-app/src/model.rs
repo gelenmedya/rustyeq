@@ -88,6 +88,9 @@ pub struct Model {
     pub own_engine: bool,
     /// With the own engine in use, Equalizer APO plays the tone instead (its pre-mix copy), and the engine plays flat.
     pub play_with_apo: bool,
+    /// Equalizer APO is used too (Settings); off, its config is kept flat.
+    pub use_apo: bool,
+    pub matched_filters: bool,
     pub shown: Shown,
     pub marks: Vec<Mark>,
     /// The name of the tone that was picked, until the user changes anything.
@@ -207,6 +210,8 @@ impl Model {
             engine,
             own_engine: false,
             play_with_apo: settings.play_with_apo,
+            use_apo: settings.use_apo,
+            matched_filters: settings.matched_filters,
             marks: settings.marks.iter().filter_map(|(k, hz)| mark_from(k, *hz)).collect(),
             tone_name: settings.tone_name.clone(),
             custom_limit_hz: settings.custom_limit_hz,
@@ -233,6 +238,8 @@ impl Model {
             correction_off: !self.correction_on,
             apo_changed_boot: self.apo_changed_boot,
             play_with_apo: self.play_with_apo,
+            use_apo: self.use_apo,
+            matched_filters: self.matched_filters,
             speaker: self.speaker.as_ref().map(|s| s.id.clone()),
             custom_limit_hz: self.custom_limit_hz,
             tested_limit_hz: self.tested_limit_hz,
@@ -705,14 +712,20 @@ impl Model {
 
     /// Equalizer APO plays the tone in its pre-mix copy, the own engine stays flat: chosen, and the engine is in use.
     pub fn apo_plays(&self) -> bool {
-        self.own_engine && self.play_with_apo
+        self.use_apo && self.own_engine && self.play_with_apo
     }
 
     /// The tone as text for the way it is being listened to. With the own engine in use and playing, only for Equalizer
     /// APO's post-mix copy: on the engine's device it has none, and its pre-mix copy would otherwise apply the tone a
     /// second time (measured: the tone twice, bass +12 dB). With Equalizer APO playing, the plain text: its pre-mix copy
     /// takes it there by itself.
+    ///
+    /// Equalizer APO not used (the default): a flat config, so that an Equalizer APO that is installed adds nothing (its
+    /// pre-mix copy would otherwise apply the last tone it was given, beside the engine).
     pub fn text(&self) -> String {
+        if !self.use_apo {
+            return eq_core::config::config_text(&self.tone, None, Mode::Flat, None);
+        }
         let text = eq_core::config::config_text_with(&self.tone, self.speaker.as_ref(), self.correction(), self.mode(), self.device_rate);
         if self.own_engine && !self.play_with_apo { eq_core::config::in_stage(&text, "post-mix") } else { text }
     }
@@ -722,7 +735,8 @@ impl Model {
         if self.apo_plays() {
             return eq_dsp::Program::flat();
         }
-        eq_core::engine::program(&self.tone, self.speaker.as_ref(), self.correction(), self.mode(), self.device_rate)
+        let design = if self.matched_filters { eq_dsp::Design::Matched } else { eq_dsp::Design::Cookbook };
+        eq_core::engine::program_with(&self.tone, self.speaker.as_ref(), self.correction(), self.mode(), self.device_rate, design)
     }
 
     pub fn hints(&self) -> Hints {
@@ -782,6 +796,7 @@ mod tests {
     fn settings_read_again_keep_the_engine_and_so_the_tone_once() {
         let mut x = m();
         x.own_engine = true;
+        x.use_apo = true;
         let settings = x.settings();
         let y = x.reloaded(&settings);
         assert!(y.own_engine, "the engine is the machine's, not a setting");
@@ -789,9 +804,25 @@ mod tests {
     }
 
     #[test]
+    fn equalizer_apo_not_used_gets_a_flat_config_and_the_engine_the_tone() {
+        assert!(!Model::new(&Settings::default(), Engine::Ready, None).use_apo, "off by default");
+        let mut x = m();
+        x.own_engine = true;
+        x.use_apo = false;
+        let text = x.text();
+        assert!(text.lines().nth(1) == Some("Preamp: 0 dB") && !text.contains("Filter:"), "Equalizer APO adds nothing: {text}");
+        assert!(!x.program().main.is_empty());
+        x.play_with_apo = true;
+        assert!(!x.program().main.is_empty(), "the choice of Equalizer APO means nothing while it is not used");
+        x.matched_filters = true;
+        assert_eq!(x.program().design, eq_dsp::Design::Matched);
+    }
+
+    #[test]
     fn with_both_engines_on_a_device_exactly_one_plays_the_tone() {
         let mut x = m();
         x.own_engine = true;
+        x.use_apo = true;
         assert!(x.text().contains("\r\nStage: post-mix\r\n") && !x.program().main.is_empty(), "the engine plays, Equalizer APO's pre-mix copy is told to keep out");
         x.play_with_apo = true;
         assert!(!x.text().contains("Stage:") && x.program() == eq_dsp::Program::flat(), "Equalizer APO plays (its pre-mix copy), the engine is flat");
@@ -991,8 +1022,9 @@ mod tests {
         assert_eq!(loaded.knob(Knob::Bass), 6.0);
     }
 
+    /// A model writing for Equalizer APO, as most of these tests look at its config.
     fn m() -> Model {
-        let s = Settings { tone: Some(Tone::owners()), speaker: Some("jbl-305p-mkii".into()), ..Settings::default() };
+        let s = Settings { tone: Some(Tone::owners()), speaker: Some("jbl-305p-mkii".into()), use_apo: true, ..Settings::default() };
         Model::new(&s, Engine::Ready, Some(48000.0))
     }
 

@@ -169,7 +169,7 @@ pub struct EqWindow {
     pub(crate) player: Option<eq_win::TonePlayer>,
     pub(crate) menu: Option<Menu>,
     /// Where the speaker and tone pickers and the language button are, for hanging their menus under them.
-    pub(crate) menu_anchor: [Rc<Cell<Bounds<Pixels>>>; 4],
+    pub(crate) menu_anchor: [Rc<Cell<Bounds<Pixels>>>; 5],
     /// The output devices and which of them carry Equalizer APO, read now and then.
     pub(crate) outputs: eq_win::devices::Outputs,
     /// rustyeq's own engine: where it is installed and what it says it is doing.
@@ -620,7 +620,7 @@ impl Render for EqWindow {
         let (ex, ey) = ember_origin(vw, vh, drift);
 
         // no engine at all (neither ours nor Equalizer APO): the panel that offers ours
-        let missing = self.model.engine == Engine::Missing && !self.model.own_engine;
+        let missing = !self.model.own_engine && (self.model.engine == Engine::Missing || !self.model.use_apo);
         let dim = self.model.listen == Listen::Bypass;
         let body = if missing {
             v_flex().w(px(CONTENT_W)).child(rise(banner::missing(self, cx), "rise-missing", 1, still))
