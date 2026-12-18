@@ -1,0 +1,53 @@
+name: Bug report
+description: Something doesn't work, sounds wrong or looks wrong
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: Thanks for taking the time! A screenshot and the steps to make it happen help the most.
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened?
+      description: What did you expect, and what did rustyeq do instead?
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      placeholder: |
+        1. Pick …
+        2. Press …
+        3. …
+  - type: input
+    id: version
+    attributes:
+      label: rustyeq version
+      description: The release you installed (for example "0.2.0"); Windows Settings › Apps › Installed apps shows it for the installer copy.
+    validations:
+      required: true
+  - type: dropdown
+    id: install
+    attributes:
+      label: Installed from
+      options:
+        - The installer (rustyeq-win-Setup.exe)
+        - rustyfiles' add-on store
+        - Built from source
+  - type: input
+    id: windows
+    attributes:
+      label: Windows version
+      placeholder: Windows 11 24H2
+  - type: input
+    id: device
+    attributes:
+      label: Sound device and Equalizer APO version
+      description: What Windows plays through (headphones, USB sound card, speakers) and the Equalizer APO version.
+      placeholder: Focusrite Scarlett 2i2, Equalizer APO 1.4.2
+  - type: textarea
+    id: log
+    attributes:
+      label: Screenshot or Equalizer APO's config.txt
+      description: Attach a screenshot, or paste the lines of config.txt (in Equalizer APO's config folder) that matter.
