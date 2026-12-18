@@ -342,6 +342,16 @@ impl Model {
 
     /// For a model loaded from settings that were changed from outside: it takes over the steps back of the model it
     /// replaces, with that model's state as the latest, so that what an assistant did can be taken back in the window.
+    /// The model for settings changed on disk (by an assistant, or by this window's own save), keeping what is not a
+    /// setting but the machine's state, and the way back to what was there. Losing `own_engine` here once dropped
+    /// Equalizer APO's `Stage: post-mix`, and the tone was applied twice.
+    pub fn reloaded(&mut self, settings: &Settings) -> Model {
+        let mut loaded = Model::new(settings, self.engine.clone(), self.device_rate());
+        loaded.own_engine = self.own_engine;
+        loaded.follow(self);
+        loaded
+    }
+
     pub fn follow(&mut self, old: &mut Model) {
         self.undo = std::mem::take(&mut old.undo);
         self.undo.push(old.snapshot());
@@ -767,6 +777,16 @@ mod tests {
     use crate::settings::Settings;
     use eq_core::filter::Kind;
     use eq_core::tone::Role;
+
+    #[test]
+    fn settings_read_again_keep_the_engine_and_so_the_tone_once() {
+        let mut x = m();
+        x.own_engine = true;
+        let settings = x.settings();
+        let y = x.reloaded(&settings);
+        assert!(y.own_engine, "the engine is the machine's, not a setting");
+        assert!(y.text().contains("\r\nStage: post-mix\r\n"), "Equalizer APO's pre-mix copy still keeps out");
+    }
 
     #[test]
     fn with_both_engines_on_a_device_exactly_one_plays_the_tone() {

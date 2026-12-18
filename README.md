@@ -8,7 +8,7 @@
 <p align="center">
   <b>A tone control for all of Windows.</b><br>
   Bass, treble, width and a fully parametric curve, with corrections for 6,000 headphones and 1,100 speakers.<br>
-  Written in Rust, on top of <a href="https://sourceforge.net/projects/equalizerapo/">Equalizer APO</a>: no added latency.
+  Written in Rust, with its own audio engine inside Windows' audio path: no added latency. Works with <a href="https://sourceforge.net/projects/equalizerapo/">Equalizer APO</a> too.
 </p>
 
 <img alt="rustyeq: the tone window with the Bass and Treble dials, a parametric curve with its bands, and the playing sound drawn live behind it" src="docs/screenshot.png" width="100%">
@@ -23,7 +23,6 @@
 
 <p align="center">
   <a href="https://github.com/gelenmedya/rustyeq/releases/latest"><img alt="Download for Windows" src="https://img.shields.io/badge/Download_for_Windows-FF6A1A?style=for-the-badge&logo=windows11&logoColor=white"></a>
-  <a href="https://sourceforge.net/projects/equalizerapo/"><img alt="Get Equalizer APO first" src="https://img.shields.io/badge/First:_Equalizer_APO-232326?style=for-the-badge&logo=sourceforge&logoColor=white"></a>
   <br>
   <a href="https://discord.gg/rustyfiles"><img alt="Join the Discord" src="https://img.shields.io/badge/Discord-5865F2?style=flat-square&logo=discord&logoColor=white"></a>
   <a href="https://github.com/sponsors/gelenmedya"><img alt="Sponsor on GitHub" src="https://img.shields.io/badge/Sponsor-EA4AAA?style=flat-square&logo=githubsponsors&logoColor=white"></a>
@@ -36,7 +35,7 @@
   <tr>
     <td width="33%" valign="top">
       <b>Every sound on the PC</b><br>
-      Music, films, games and calls go through the same tone. Equalizer APO processes it inside
+      Music, films, games and calls go through the same tone. rustyeq's engine runs inside
       Windows' own audio path, so nothing is added to the latency.
     </td>
     <td width="33%" valign="top">
@@ -66,28 +65,47 @@
   their lower limit and where the room booms.
 - **The playing sound is drawn live:** what goes in, what comes out and what the tone lifts.
 - **Switch the tone off and on, or hear only the difference.** Ready-made tones and your own saved ones.
-- **Equalizer APO's state at a glance.** A green dot in the header means the tone is heard. Otherwise its menu says why
-  (which output Windows plays through, which devices carry Equalizer APO) and opens Equalizer APO's device selector.
+- **Its own engine.** Written from scratch in Rust: a change of tone crossfades in 10 ms (no click), 64-bit filters,
+  nothing allocated or locked while sound plays. See [The engine](#the-engine).
+- **The engine's state at a glance.** A green dot in the header means the tone is heard. Otherwise its menu says why.
 - **Use it with AI (MCP).** Your assistant can read and change the tone and look at what is playing.
 - **49 languages**, following Windows'.
 
 ## Install
 
-1. Install [Equalizer APO](https://sourceforge.net/projects/equalizerapo/) and tick the sound device you listen on during
-   its setup.
-2. Download `rustyeq-win-Setup.exe` from the [latest release](https://github.com/gelenmedya/rustyeq/releases/latest) and run
+1. Download `rustyeq-win-Setup.exe` from the [latest release](https://github.com/gelenmedya/rustyeq/releases/latest) and run
    it. It isn't code-signed yet: if Windows says "Windows protected your PC", click **More info**, then **Run anyway**.
-3. Open rustyeq and press **Switch the tone on**. Equalizer APO's configuration at that moment is kept as
-   `config.rustyeq-backup.txt`; **Go back to the previous setup** in the Equalizer APO menu puts it back.
-4. If the **Equalizer APO** dot in the header is red, the tone isn't heard: use **Choose devices** in its menu to install
-   Equalizer APO on the device that is playing, and restart the PC. Plugging a sound card into another USB port also makes
-   Windows register a new device, and Equalizer APO has to be installed on it again.
+2. Open rustyeq and press **Install rustyeq's engine**. Windows asks for administrator rights, and its sound stops for a
+   moment while the audio service restarts. The engine goes on the device Windows plays through.
 
 Windows 10 or 11 is required. rustyeq updates itself from the releases here.
 
+**Plugged your sound card into another USB port?** Windows then registers it as a new device: install the engine on it
+from the engine menu (the dot in the header).
+
+**Already using Equalizer APO?** rustyeq keeps working with it. On a device that has both, the engine takes Equalizer
+APO's post-mix place (and puts it back when removed), and the menu's **Played by** chooses which of the two applies the
+tone, at once, to compare them.
+
 **From rustyfiles' add-on store:** in [rustyfiles](https://github.com/gelenmedya/rustyfiles), Settings › Add-ons › rustyeq ›
-**Install**. Equalizer APO has to be installed first, as above; the add-on doesn't install it. The store updates this copy,
-and rustyeq doesn't check for updates on its own. Steps 3 and 4 are the same.
+**Install**. The store updates this copy, and rustyeq doesn't check for updates on its own.
+
+## The engine
+
+An Audio Processing Object, the same kind of plug-in Windows' own effects and Equalizer APO are: Windows' audio engine
+(`audiodg.exe`) runs it on everything the device plays. Measured on the author's PC against Equalizer APO, the two give
+the same tone within 0.1 dB.
+
+- A change of tone is crossfaded over 10 ms between the old and the new filters, handed over without a lock or an
+  allocation on the audio thread. 64-bit filter state, denormals flushed, every channel in one pass.
+- A failure inside it turns it into a pass-through; it never takes the PC's sound down.
+- It writes what it is doing (device, rate, channels, the tone it plays) to `%ProgramData%\rustyeq\engine`, so the window
+  can say whether the tone is really heard.
+- **Like Equalizer APO, it is not signed by Microsoft**, so installing sets `DisableProtectedAudioDG` (Equalizer APO sets
+  the same). Some players of protected (DRM) content may then refuse to play.
+- Removing it (the engine menu, **Remove from this device**) puts back whatever was in its place.
+
+How it is built: [docs/ENGINE.md](docs/ENGINE.md).
 
 ## Use it with AI (MCP)
 
@@ -108,8 +126,8 @@ your assistant needs on the clipboard:
 
 Tools: `get_tone`, `set_tone`, `list_tones`, `apply_tone`, `save_tone`, `search_outputs`, `set_output`,
 `get_playing_sound`. Every change goes through the same limits and the same automatic preamp as one made by hand. The
-server doesn't take over Equalizer APO's configuration by itself: press **Switch the tone on** in the window first.
-`get_tone` also says which device Windows plays through and whether Equalizer APO is installed on it.
+server installs nothing by itself: the engine is installed from the window. `get_tone` also says which device Windows
+plays through.
 
 ## What it does and doesn't do
 
@@ -117,7 +135,8 @@ server doesn't take over Equalizer APO's configuration by itself: press **Switch
 - It reaches the network for two things only: the update check (GitHub Releases), and, when you search in the output menu,
   the lists of AutoEq and spinorama and the files of the model you pick (GitHub). Downloads are kept under
   `%APPDATA%\rustyeq\autoeq`. Details: [PRIVACY.md](PRIVACY.md).
-- It touches Equalizer APO's `config.txt` only when you press **Switch the tone on**; uninstalling doesn't touch it.
+- It touches Equalizer APO's `config.txt` only when you press **Switch the tone on** in its menu; uninstalling doesn't
+  touch it.
 
 <details>
 <summary><b>Build from source</b></summary>
@@ -130,6 +149,7 @@ git clone https://github.com/gelenmedya/rustyeq
 cd rustyeq
 cargo run -p eq-app
 cargo test --workspace
+cargo build -p eq-apo --profile engine                        # the engine DLL (it must unwind, not abort, inside audiodg)
 powershell -ExecutionPolicy Bypass -File scripts\pack.ps1     # the installer, needs vpk
 ```
 
@@ -140,6 +160,9 @@ and `RUSTYEQ_CONFIG_DIR` environment variables point it at other folders. Tests 
 | Crate | What it holds |
 |---|---|
 | `crates/eq-core` | The logic, with no Windows and no window in it: filters, the tone, the preamp, the config text, AutoEq's formats, the spectrum |
+| `crates/eq-dsp` | The engine's sound path: the tone file, filter design, the real-time engine |
+| `crates/eq-apo` | The engine DLL: the COM object Windows' audio engine loads |
+| `crates/eq-setup` | Putting the engine on a device and taking it off |
 | `crates/eq-win` | Windows: finding Equalizer APO and writing into its folder, the tone player for the by-ear tests, listening to what is playing |
 | `crates/eq-draw` | The pictures, drawn with tiny-skia: the stage, the live landscape, the cards, dials and pills |
 | `crates/eq-app` | The window (GPUI), settings, tones, fetching from AutoEq and spinorama, the MCP server |
@@ -167,6 +190,8 @@ rustyeq is free and stays free. If you'd like to support its work:
   The measurement data is licensed [CC BY-NC-SA 4.0](https://creativecommons.org/licenses/by-nc-sa/4.0/): non-commercial
   use, with credit. Who measured it (Audio Science Review, Erin's Audio Corner, manufacturers) is shown next to the model
   you pick. rustyeq doesn't carry this data either.
-- Audio engine: [Equalizer APO](https://sourceforge.net/projects/equalizerapo/) (GPL v2), installed separately.
+- [Equalizer APO](https://sourceforge.net/projects/equalizerapo/) (Jonas Thedering, GPL v2): rustyeq began as a window over
+  it and still works with it, installed separately. Its source showed how a system-wide effect lives in Windows; rustyeq's
+  engine is written from scratch and shares no code with it.
 - Interface: [GPUI](https://www.gpui.rs) and gpui-component. Install and updates: [Velopack](https://velopack.io) (MIT).
 - Fonts: Bricolage Grotesque and Cal Sans UI (SIL Open Font License 1.1, their texts in `crates/eq-app/assets/fonts`).

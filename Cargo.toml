@@ -4,7 +4,7 @@ members = ["crates/eq-core", "crates/eq-win", "crates/eq-draw", "crates/eq-app",
 exclude = ["vendor/velopack"]
 
 [workspace.package]
-version = "0.3.1"
+version = "0.4.0"
 edition = "2024"
 license = "MIT"
 publish = false

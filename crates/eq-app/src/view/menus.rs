@@ -318,7 +318,7 @@ fn own_engine_rows(view: &mut EqWindow, list: Div, cx: &mut Context<EqWindow>) -
     let note = |text: String| div().px(px(12.)).text_size(px(12.5)).text_color(rgba(ASH_DIM)).child(text);
     let heard = view.own_heard();
     let installed = heard != Heard::NotInstalled;
-    let mut list = list.child(rule()).child(note(t!("rustyeq motoru (deneysel)").to_owned()).pt(px(4.)).pb(px(2.)));
+    let mut list = list.child(rule()).child(note(t!("rustyeq motoru").to_owned()).pt(px(4.)).pb(px(2.)));
     let says = match &heard {
         Heard::Yes { rate, channels } => t!("Bu aygıtta çalışıyor: {R} Hz, {C} kanal").replace("{R}", &rate.to_string()).replace("{C}", &channels.to_string()),
         Heard::Waiting => t!("Bu aygıtta kurulu; bir ses çalınca başlar").to_owned(),
@@ -344,8 +344,8 @@ fn own_engine_rows(view: &mut EqWindow, list: Div, cx: &mut Context<EqWindow>) -
         row.child(small("own-engine-remove", t!("Bu aygıttan kaldır"), false).px(px(16.)).py(px(8.)).on_click(cx.listener(|v, _, _, cx| v.set_up_own_engine(false, cx))))
             .when(heard == Heard::Displaced, |r| r.child(small("own-engine-reinstall", t!("Yeniden kur"), true).px(px(16.)).py(px(8.)).on_click(cx.listener(|v, _, _, cx| v.set_up_own_engine(true, cx)))))
     } else if crate::own_engine::dll_beside_exe().is_some() {
-        let primary = view.model.engine == crate::model::Engine::Missing;
-        row.child(small("own-engine-install", t!("Bu aygıta kur"), primary).px(px(16.)).py(px(8.)).on_click(cx.listener(|v, _, _, cx| v.set_up_own_engine(true, cx))))
+        // the engine rustyeq offers first, Equalizer APO or not
+        row.child(small("own-engine-install", t!("Bu aygıta kur"), true).px(px(16.)).py(px(8.)).on_click(cx.listener(|v, _, _, cx| v.set_up_own_engine(true, cx))))
             .child(div().flex_1().min_w_0().text_size(px(12.5)).text_color(rgba(ASH_DIM)).child(t!("Yönetici izni ister. Windows sesi bir an kesilir.")))
     } else {
         row.child(note(t!("Bu kopyada motor dosyası yok").to_owned()).px(px(0.)))

@@ -145,24 +145,6 @@
   "en": "cannot play below {N} Hz"
  },
  {
-  "id": "8ed39b44",
-  "key": "Equalizer APO kurulu değil",
-  "tr": "Equalizer APO kurulu değil",
-  "en": "Equalizer APO is not installed"
- },
- {
-  "id": "b9548996",
-  "key": "rustyeq sesi onun üzerinden ayarlar. Kurduktan sonra bu pencereye dön.",
-  "tr": "rustyeq sesi onun üzerinden ayarlar. Kurduktan sonra bu pencereye dön.",
-  "en": "rustyeq sets the sound through it. Come back to this window once it is installed."
- },
- {
-  "id": "e301bb0e",
-  "key": "İndirme sayfasını aç",
-  "tr": "İndirme sayfasını aç",
-  "en": "Open the download page"
- },
- {
   "id": "9812dcee",
   "key": "Equalizer APO şu an başka bir ayar kullanıyor",
   "tr": "Equalizer APO şu an başka bir ayar kullanıyor",
@@ -776,12 +758,6 @@
   "en": "The tone is not heard: rustyeq's engine is not installed on {N}"
  },
  {
-  "id": "d343bf06",
-  "key": "rustyeq motoru (deneysel)",
-  "tr": "rustyeq motoru (deneysel)",
-  "en": "rustyeq's engine (experimental)"
- },
- {
   "id": "b7bb8e86",
   "key": "Bu aygıtta çalışıyor: {R} Hz, {C} kanal",
   "tr": "Bu aygıtta çalışıyor: {R} Hz, {C} kanal",
@@ -880,5 +856,29 @@
   "tr": "rustyeq motoru",
   "en": "rustyeq's engine",
   "note": "one of the two choices under \"Played by\": rustyeq's own audio engine"
+ },
+ {
+  "id": "94490c9f",
+  "key": "Ses motoru kurulu değil",
+  "tr": "Ses motoru kurulu değil",
+  "en": "No sound engine is installed"
+ },
+ {
+  "id": "8ad276b9",
+  "key": "rustyeq tonu kendi motoruyla bütün Windows sesine uygular. Kurmak yönetici izni ister; Windows sesi bir an kesilir.",
+  "tr": "rustyeq tonu kendi motoruyla bütün Windows sesine uygular. Kurmak yönetici izni ister; Windows sesi bir an kesilir.",
+  "en": "rustyeq applies the tone to all of Windows' sound with its own engine. Installing needs administrator rights; Windows' sound stops for a moment."
+ },
+ {
+  "id": "1a421a1b",
+  "key": "rustyeq motorunu kur",
+  "tr": "rustyeq motorunu kur",
+  "en": "Install rustyeq's engine"
+ },
+ {
+  "id": "febc9d0c",
+  "key": "Ya da Equalizer APO'yu kullan: indirme sayfası",
+  "tr": "Ya da Equalizer APO'yu kullan: indirme sayfası",
+  "en": "Or use Equalizer APO: its download page"
  }
 ]

@@ -8,7 +8,7 @@
 <p align="center">
   <b>Windows'un tamamı için bir ton ayarı.</b><br>
   Bas, tiz, genişlik ve tam parametrik bir eğri; 6000 kulaklığın ve 1100 hoparlörün düzeltmesiyle.<br>
-  Rust ile yazıldı, <a href="https://sourceforge.net/projects/equalizerapo/">Equalizer APO</a>'nun üstünde çalışır: gecikme eklemez.
+  Rust ile yazıldı; kendi ses motoru Windows'un ses yolunun içinde çalışır, gecikme eklemez. <a href="https://sourceforge.net/projects/equalizerapo/">Equalizer APO</a> ile de çalışır.
 </p>
 
 <img alt="rustyeq: Bas ve Tiz kadranları, bantlarıyla parametrik eğri ve arkasında canlı çizilen çalan sesle ton penceresi" src="docs/screenshot.png" width="100%">
@@ -23,7 +23,6 @@
 
 <p align="center">
   <a href="https://github.com/gelenmedya/rustyeq/releases/latest"><img alt="Windows için indir" src="https://img.shields.io/badge/Windows_i%C3%A7in_indir-FF6A1A?style=for-the-badge&logo=windows11&logoColor=white"></a>
-  <a href="https://sourceforge.net/projects/equalizerapo/"><img alt="Önce Equalizer APO" src="https://img.shields.io/badge/%C3%96nce:_Equalizer_APO-232326?style=for-the-badge&logo=sourceforge&logoColor=white"></a>
   <br>
   <a href="https://discord.gg/rustyfiles"><img alt="Discord'a katıl" src="https://img.shields.io/badge/Discord-5865F2?style=flat-square&logo=discord&logoColor=white"></a>
   <a href="https://github.com/sponsors/gelenmedya"><img alt="GitHub'da sponsor ol" src="https://img.shields.io/badge/Sponsor_ol-EA4AAA?style=flat-square&logo=githubsponsors&logoColor=white"></a>
@@ -36,8 +35,8 @@
   <tr>
     <td width="33%" valign="top">
       <b>Bilgisayardaki her ses</b><br>
-      Müzik, film, oyun ve görüşme aynı tondan geçer. Sesi Equalizer APO, Windows'un kendi ses
-      yolunda işler; gecikmeye hiçbir şey eklenmez.
+      Müzik, film, oyun ve görüşme aynı tondan geçer. rustyeq'nun motoru Windows'un kendi ses
+      yolunda çalışır; gecikmeye hiçbir şey eklenmez.
     </td>
     <td width="33%" valign="top">
       <b>Kulaklığın adıyla</b><br>
@@ -66,27 +65,47 @@
   kulakla bulduran iki test vardır.
 - **Çalan ses canlı görünür:** giren, çıkan ve tonun yükselttiği kısım.
 - **Tonu kapatıp aç ya da yalnızca farkı dinle.** Hazır ve kendi kaydettiğin tonlar.
-- **Equalizer APO'nun durumu her an görünür.** Başlıktaki nokta yeşilse ton duyuluyor. Değilse menüsü nedenini söyler:
-  Windows hangi çıkıştan çalıyor, Equalizer APO hangi aygıtlarda kurulu. Aygıt seçiciyi de oradan açarsın.
+- **Kendi motoru.** Rust ile sıfırdan yazıldı: ton değişince 10 ms'de yumuşakça geçer (tık yok), filtreler 64 bit, ses
+  çalarken ne bellek ayrılır ne kilit beklenir. Ayrıntısı: [Motor](#motor).
+- **Motorun durumu her an görünür.** Başlıktaki nokta yeşilse ton duyuluyor. Değilse menüsü nedenini söyler.
 - **Yapay zekâ ile kullan (MCP).** Asistanın tonu okuyabilir, değiştirebilir, çalan sese bakabilir.
 - **49 dil**, Windows'un diline göre.
 
 ## Kurulum
 
-1. [Equalizer APO](https://sourceforge.net/projects/equalizerapo/)'yu kur ve kurulumda kullandığın ses aygıtını işaretle.
-2. [Son sürümden](https://github.com/gelenmedya/rustyeq/releases/latest) `rustyeq-win-Setup.exe` dosyasını indirip çalıştır.
+1. [Son sürümden](https://github.com/gelenmedya/rustyeq/releases/latest) `rustyeq-win-Setup.exe` dosyasını indirip çalıştır.
    Dosya henüz imzalı değil; Windows "Windows bilgisayarınızı korudu" derse **Ek bilgi**, sonra **Yine de çalıştır**.
-3. rustyeq'yu aç ve **Tonu aç**'a bas. Equalizer APO'nun o andaki ayarı `config.rustyeq-backup.txt` olarak saklanır;
-   Equalizer APO menüsündeki **Önceki kuruluma dön** onu geri koyar.
-4. Başlıktaki **Equalizer APO** noktası kırmızıysa ton duyulmuyordur: menüden **Aygıtları seç** ile Equalizer APO'yu
-   çalan aygıta da kur ve bilgisayarı yeniden başlat. Bir ses kartını başka bir USB girişine takmak da Windows'ta yeni bir
-   aygıt kaydı açar; Equalizer APO'nun ona yeniden kurulması gerekir.
+2. rustyeq'yu aç ve **rustyeq motorunu kur**'a bas. Windows yönetici izni ister; ses hizmeti yeniden başlarken ses bir an
+   kesilir. Motor, Windows'un çaldığı aygıta kurulur.
 
 Windows 10 ya da 11 gerekir. Uygulama kendini buradaki sürümlerden günceller.
 
+**Ses kartını başka bir USB girişine mi taktın?** Windows onu yeni bir aygıt olarak kaydeder: motoru motor menüsünden
+(başlıktaki nokta) ona da kur.
+
+**Equalizer APO zaten kurulu mu?** rustyeq onunla da çalışır. İkisinin bulunduğu aygıtta motor, Equalizer APO'nun
+karıştırma sonrası yerini alır (kaldırılınca geri koyar). Menüdeki **Tonu çalan** seçimiyle tonu ikisinden hangisinin
+uygulayacağını anında seçip karşılaştırabilirsin.
+
 **rustyfiles'ın eklenti mağazasından:** [rustyfiles](https://github.com/gelenmedya/rustyfiles)'ta Ayarlar › Eklentiler ›
-rustyeq › **Kur**. Önce Equalizer APO'yu yukarıdaki gibi kurman gerekir; eklenti onu kurmaz. Bu kopyayı mağaza günceller,
-rustyeq kendi güncelleme denetimini yapmaz. 3. ve 4. adımlar aynıdır.
+rustyeq › **Kur**. Bu kopyayı mağaza günceller, rustyeq kendi güncelleme denetimini yapmaz.
+
+## Motor
+
+Bir Audio Processing Object (APO): Windows'un kendi efektleri ve Equalizer APO ile aynı türden bir eklenti. Windows'un
+ses motoru (`audiodg.exe`) onu aygıtın çaldığı her seste çalıştırır. Geliştiricinin bilgisayarında Equalizer APO ile
+ölçüldü: ikisi aynı tonu 0,1 dB içinde verir.
+
+- Ton değişince eski ve yeni filtreler 10 ms boyunca karıştırılarak geçilir; ses işlenirken bellek ayrılmaz, kilit
+  beklenmez. Filtre durumu 64 bit, denormal sayılar sıfırlanır, bütün kanallar tek geçişte işlenir.
+- İçinde bir hata olursa sesi olduğu gibi geçirir; bilgisayarın sesini düşürmez.
+- Ne yaptığını (aygıt, örnekleme hızı, kanal, çaldığı ton) `%ProgramData%\rustyeq\engine` altına yazar; pencere tonun
+  gerçekten duyulup duyulmadığını buradan bilir.
+- **Equalizer APO gibi Microsoft imzalı değildir**; kurulum bu yüzden `DisableProtectedAudioDG` ayarını açar (Equalizer
+  APO da açar). Korumalı (DRM'li) içerik oynatan bazı programlar o zaman çalmayı reddedebilir.
+- Kaldırınca (motor menüsünde **Bu aygıttan kaldır**) yerinde ne vardıysa geri konur.
+
+Nasıl yapıldığı: [docs/ENGINE.md](docs/ENGINE.md).
 
 ## Yapay zekâ ile kullanım (MCP)
 
@@ -106,9 +125,8 @@ kopyala** gereken ayarı panoya koyar:
 ```
 
 Araçlar: `get_tone`, `set_tone`, `list_tones`, `apply_tone`, `save_tone`, `search_outputs`, `set_output`,
-`get_playing_sound`. Her değişiklik elle yapılanla aynı sınırlardan ve aynı otomatik ön kazançtan geçer. Sunucu Equalizer
-APO'nun ayarını kendisi devralmaz: önce pencereden **Tonu aç** demiş olman gerekir. `get_tone`, Windows'un çaldığı
-aygıtı ve Equalizer APO'nun onda kurulu olup olmadığını da söyler.
+`get_playing_sound`. Her değişiklik elle yapılanla aynı sınırlardan ve aynı otomatik ön kazançtan geçer. Sunucu kendiliğinden
+hiçbir şey kurmaz: motor pencereden kurulur. `get_tone`, Windows'un çaldığı aygıtı da söyler.
 
 ## Ne yapar, ne yapmaz
 
@@ -116,7 +134,8 @@ aygıtı ve Equalizer APO'nun onda kurulu olup olmadığını da söyler.
 - İnternete iki yerde çıkar: güncelleme denetimi (GitHub Releases) ve çıkış menüsünde arama yaptığında AutoEq ile
   spinorama'nın listeleri ve seçtiğin modelin dosyaları (GitHub). İndirilenler `%APPDATA%\rustyeq\autoeq` altında saklanır.
   Ayrıntısı: [PRIVACY.md](PRIVACY.md).
-- Equalizer APO'nun `config.txt` dosyasına yalnızca sen **Tonu aç** dediğinde dokunur; kaldırma işlemi ona dokunmaz.
+- Equalizer APO'nun `config.txt` dosyasına yalnızca sen onun menüsünde **Tonu aç** dediğinde dokunur; kaldırma işlemi ona
+  dokunmaz.
 
 <details>
 <summary><b>Kaynaktan derleme</b></summary>
@@ -128,6 +147,7 @@ git clone https://github.com/gelenmedya/rustyeq
 cd rustyeq
 cargo run -p eq-app
 cargo test --workspace
+cargo build -p eq-apo --profile engine                        # motor DLL'i (audiodg içinde hata durdurmamalı, geri sarmalı)
 powershell -ExecutionPolicy Bypass -File scripts\pack.ps1     # kurulum paketi, vpk gerekir
 ```
 
@@ -157,6 +177,8 @@ rustyeq ücretsizdir ve öyle kalacak. Çalışmasını desteklemek istersen:
   ölçüm verisi [CC BY-NC-SA 4.0](https://creativecommons.org/licenses/by-nc-sa/4.0/) ile lisanslıdır: ticari olmayan kullanım,
   kaynak göstererek. Ölçümü yapan (Audio Science Review, Erin's Audio Corner, üreticiler) seçtiğin modelin yanında yazar.
   rustyeq bu veriyi de içinde taşımaz.
-- Ses motoru: [Equalizer APO](https://sourceforge.net/projects/equalizerapo/) (GPL v2); ayrı kurulur.
+- [Equalizer APO](https://sourceforge.net/projects/equalizerapo/) (Jonas Thedering, GPL v2): rustyeq onun üstünde bir
+  pencere olarak başladı ve hâlâ onunla da çalışır; ayrı kurulur. Kaynağı, sistem çapında bir efektin Windows'ta nasıl
+  yaşadığını gösterdi; rustyeq'nun motoru sıfırdan yazıldı ve onunla hiçbir kodu paylaşmaz.
 - Arayüz: [GPUI](https://www.gpui.rs) ve gpui-component. Kurulum ve güncelleme: [Velopack](https://velopack.io) (MIT).
 - Yazı tipleri: Bricolage Grotesque ve Cal Sans UI (SIL Open Font License 1.1, metinleri `crates/eq-app/assets/fonts` içinde).

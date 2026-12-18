@@ -420,10 +420,7 @@ impl EqWindow {
             return;
         }
         self.settings_seen = text;
-        let mut loaded = Model::new(&Settings::load(), self.model.engine.clone(), self.model.device_rate());
-        // what was done from outside can be taken back here
-        loaded.follow(&mut self.model);
-        self.model = loaded;
+        self.model = self.model.reloaded(&Settings::load());
         self.selected = None;
         cx.notify();
     }
@@ -622,7 +619,8 @@ impl Render for EqWindow {
         let ember = self.layers.ember.get((physical(ew / 4.0, 1.0), physical(eh / 4.0, 1.0)), || render_ember(physical(ew / 4.0, 1.0), physical(eh / 4.0, 1.0)));
         let (ex, ey) = ember_origin(vw, vh, drift);
 
-        let missing = self.model.engine == Engine::Missing;
+        // no engine at all (neither ours nor Equalizer APO): the panel that offers ours
+        let missing = self.model.engine == Engine::Missing && !self.model.own_engine;
         let dim = self.model.listen == Listen::Bypass;
         let body = if missing {
             v_flex().w(px(CONTENT_W)).child(rise(banner::missing(self, cx), "rise-missing", 1, still))

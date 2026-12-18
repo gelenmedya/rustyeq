@@ -11,6 +11,7 @@ use super::header::PILL_H;
 use super::menus::Menu;
 use super::EqWindow;
 use crate::engine_status::{Level, Status, status};
+use crate::t;
 
 pub(super) const CHIP_W: f32 = 158.0;
 
@@ -133,9 +134,19 @@ impl EqWindow {
     }
 }
 
-/// The chip: a dot in the colour of how things stand, and the engine's name. It opens the Equalizer APO menu.
+/// The name on the chip: the engine that plays the tone on the device Windows plays through. rustyeq's engine unless
+/// Equalizer APO does (it alone is there, or it was chosen), and rustyeq's engine too when neither is installed yet: that
+/// is the one the window offers.
+pub(crate) fn engine_name(view: &EqWindow) -> &'static str {
+    let own_here = view.own_heard() != crate::own_engine::Heard::NotInstalled;
+    let apo_plays = if own_here { view.model.play_with_apo } else { view.model.engine != crate::model::Engine::Missing };
+    if apo_plays { "Equalizer APO" } else { t!("rustyeq motoru") }
+}
+
+/// The chip: a dot in the colour of how things stand, and the engine's name. It opens the engine menu.
 pub(super) fn chip(view: &mut EqWindow, image: Arc<RenderImage>, cx: &mut Context<EqWindow>) -> Stateful<Div> {
     let level = view.engine_status().level;
+    let name = engine_name(view);
     let probe = view.menu_anchor[Menu::Engine as usize].clone();
     div()
         .id("engine-chip")
@@ -163,6 +174,6 @@ pub(super) fn chip(view: &mut EqWindow, image: Arc<RenderImage>, cx: &mut Contex
                 .gap(px(9.))
                 .items_center()
                 .child(div().flex_shrink_0().w(px(9.)).h(px(9.)).rounded_full().bg(rgb(dot_colour(level))))
-                .child(div().text_size(px(15.)).font_weight(FontWeight::SEMIBOLD).child("Equalizer APO")),
+                .child(div().text_size(px(15.)).font_weight(FontWeight::SEMIBOLD).truncate().child(name)),
         )
 }

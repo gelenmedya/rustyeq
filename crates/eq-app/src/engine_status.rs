@@ -42,7 +42,7 @@ pub fn status(engine: &Engine, outputs: &Outputs, restart: bool, own: &Heard, ow
     }
     let (level, headline) = match (engine, outputs.coverage()) {
         (Engine::Missing, _) if own_in_use => (Level::Bad, t!("Ton duyulmuyor: rustyeq motoru {N} aygıtında kurulu değil").replace("{N}", &name)),
-        (Engine::Missing, _) => (Level::Bad, t!("Equalizer APO kurulu değil").to_owned()),
+        (Engine::Missing, _) => (Level::Bad, t!("Ses motoru kurulu değil").to_owned()),
         (_, Coverage::NoDefault) => (Level::Warn, t!("Ses çıkışı bulunamadı").to_owned()),
         (_, Coverage::NotCovered) => (Level::Bad, t!("Ton duyulmuyor: Equalizer APO {N} aygıtında kurulu değil").replace("{N}", &name)),
         _ if restart => (Level::Warn, t!("Bilgisayarı yeniden başlat: aygıt değişikliği ondan sonra geçerli olur").to_owned()),
@@ -70,7 +70,7 @@ mod tests {
         let s = status(&Engine::Ready, &outputs(false), true, &Heard::NotInstalled, false, false);
         assert_eq!((s.level, s.headline.as_str()), (Level::Bad, "Ton duyulmuyor: Equalizer APO Analogue 1/2 (Audient iD4) aygıtında kurulu değil"));
         assert_eq!(status(&Engine::NotOurs, &outputs(false), false, &Heard::NotInstalled, false, false).level, Level::Bad);
-        assert_eq!(status(&Engine::Missing, &outputs(false), false, &Heard::NotInstalled, false, false).headline, "Equalizer APO kurulu değil");
+        assert_eq!(status(&Engine::Missing, &outputs(false), false, &Heard::NotInstalled, false, false).headline, "Ses motoru kurulu değil");
     }
 
     #[test]

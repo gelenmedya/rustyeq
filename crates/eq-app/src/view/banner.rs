@@ -50,9 +50,11 @@ fn device_strip(view: &mut EqWindow, cx: &mut Context<EqWindow>) -> Option<Div> 
     }))))
 }
 
-/// The panel that stands in for the stage and cards while Equalizer APO is not installed.
-pub fn missing(_view: &mut EqWindow, cx: &mut Context<EqWindow>) -> Div {
-    v_flex()
+/// The panel that stands in for the stage and cards while no engine is installed: rustyeq's own is offered first, put on
+/// the device Windows plays through; Equalizer APO stays an option.
+pub fn missing(view: &mut EqWindow, cx: &mut Context<EqWindow>) -> Div {
+    let has_dll = crate::own_engine::dll_beside_exe().is_some();
+    let mut panel = v_flex()
         .w(px(CONTENT_W))
         .h(px(STAGE_H))
         .items_center()
@@ -60,9 +62,19 @@ pub fn missing(_view: &mut EqWindow, cx: &mut Context<EqWindow>) -> Div {
         .gap(px(12.))
         .rounded(px(26.))
         .bg(rgba(0x00000052))
-        .child(div().text_size(px(24.)).font_weight(FontWeight::SEMIBOLD).child(t!("Equalizer APO kurulu değil")))
-        .child(div().text_size(px(14.5)).text_color(rgba(ASH_DIM)).child(t!("rustyeq sesi onun üzerinden ayarlar. Kurduktan sonra bu pencereye dön.")))
-        .child(small("download", t!("İndirme sayfasını aç"), true).mt(px(6.)).on_click(cx.listener(|_, _, _, cx| cx.open_url(DOWNLOAD_URL))))
+        .child(div().text_size(px(24.)).font_weight(FontWeight::SEMIBOLD).child(t!("Ses motoru kurulu değil")))
+        .child(div().text_size(px(14.5)).text_color(rgba(ASH_DIM)).child(t!("rustyeq tonu kendi motoruyla bütün Windows sesine uygular. Kurmak yönetici izni ister; Windows sesi bir an kesilir.")));
+    panel = if view.own_busy {
+        panel.child(div().mt(px(6.)).text_size(px(14.)).text_color(rgba(ASH_DIM)).child(t!("Kuruluyor: Windows izin isteyecek")))
+    } else if has_dll {
+        panel.child(small("install-engine", t!("rustyeq motorunu kur"), true).mt(px(6.)).on_click(cx.listener(|v, _, _, cx| v.set_up_own_engine(true, cx))))
+    } else {
+        panel.child(div().mt(px(6.)).text_size(px(14.)).text_color(rgba(ASH_DIM)).child(t!("Bu kopyada motor dosyası yok")))
+    };
+    if let Some(e) = &view.own_error {
+        panel = panel.child(div().text_size(px(13.)).text_color(rgba(ASH_DIM)).child(format!("{}: {e}", t!("Olmadı"))));
+    }
+    panel.child(small("download", t!("Ya da Equalizer APO'yu kullan: indirme sayfası"), false).mt(px(4.)).on_click(cx.listener(|_, _, _, cx| cx.open_url(DOWNLOAD_URL))))
 }
 
 /// A strip over the top of the stage, when the engine is there but not doing what the window shows.
