@@ -13,7 +13,13 @@ use super::EqWindow;
 use crate::engine_status::{Level, Status, status};
 use crate::t;
 
+/// The chip's width at least; wider when the engine's name is longer in the language shown.
 pub(super) const CHIP_W: f32 = 158.0;
+
+/// The chip's width for the name it shows: the dot, the gaps and the padding around the measured name.
+pub(super) fn chip_width(view: &EqWindow, window: &Window) -> f32 {
+    (32.0 + 9.0 + 9.0 + super::text_width(window, engine_name(view), 15.0).ceil()).max(CHIP_W)
+}
 
 pub(super) fn dot_colour(level: Level) -> u32 {
     match level {
@@ -173,7 +179,7 @@ pub(crate) fn engine_name(view: &EqWindow) -> &'static str {
 }
 
 /// The chip: a dot in the colour of how things stand, and the engine's name. It opens the engine menu.
-pub(super) fn chip(view: &mut EqWindow, image: Arc<RenderImage>, cx: &mut Context<EqWindow>) -> Stateful<Div> {
+pub(super) fn chip(view: &mut EqWindow, image: Arc<RenderImage>, width: f32, cx: &mut Context<EqWindow>) -> Stateful<Div> {
     let level = view.engine_status().level;
     let name = engine_name(view);
     let probe = view.menu_anchor[Menu::Engine as usize].clone();
@@ -182,7 +188,7 @@ pub(super) fn chip(view: &mut EqWindow, image: Arc<RenderImage>, cx: &mut Contex
         .relative()
         .flex_shrink_0()
         .cursor_pointer()
-        .w(px(CHIP_W))
+        .w(px(width))
         .h(px(PILL_H))
         .child(canvas(move |b, _, _| probe.set(b), |_, _, _, _| {}).absolute().top_0().left_0().size_full())
         .on_mouse_down(
@@ -192,7 +198,7 @@ pub(super) fn chip(view: &mut EqWindow, image: Arc<RenderImage>, cx: &mut Contex
                 cx.stop_propagation(); // the header is the title bar: a press here must not start dragging the window
             }),
         )
-        .child(img(image).absolute().top_0().left_0().w(px(CHIP_W)).h(px(PILL_H)))
+        .child(img(image).absolute().top_0().left_0().w(px(width)).h(px(PILL_H)))
         .child(
             h_flex()
                 .absolute()

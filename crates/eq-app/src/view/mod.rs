@@ -32,6 +32,17 @@ use menus::Menu;
 
 /// The window is designed at this size (docs/design/mockup.html, landscape).
 pub const WINDOW_W: f32 = 1060.0;
+
+/// How wide `text` is drawn, semibold at `size` px in the window's font. Buttons with a drawn body take their width from it:
+/// a fixed one fits Turkish and English but not every language (German, Russian ran past their buttons' ends).
+pub(crate) fn text_width(window: &Window, text: &str, size: f32) -> f32 {
+    // the family the root sets for all its text (`fonts::text`), not the window's default
+    let mut font = window.text_style().font();
+    font.family = crate::fonts::text().into();
+    font.weight = FontWeight::SEMIBOLD;
+    let run = TextRun { len: text.len(), font, color: Hsla::default(), background_color: None, underline: None, strikethrough: None };
+    f32::from(window.text_system().shape_line(text.to_owned().into(), px(size), &[run], None).width)
+}
 pub const WINDOW_H: f32 = 660.0;
 /// The margin left and right of everything.
 pub const SIDE: f32 = 26.0;
@@ -634,7 +645,7 @@ impl Render for EqWindow {
                 } else {
                     listening::panel(self, cx).into_any_element()
                 })
-                .child(rise(footer::footer(self, scale, cx), "rise-footer", 3, still))
+                .child(rise(footer::footer(self, window, scale, cx), "rise-footer", 3, still))
         };
 
         div()

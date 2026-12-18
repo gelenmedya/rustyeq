@@ -157,6 +157,7 @@ pub(super) fn picker(menu: Menu, image: Arc<RenderImage>, width: f32, label: &'s
 pub fn header(view: &mut EqWindow, window: &mut Window, cx: &mut Context<EqWindow>) -> Stateful<Div> {
     let scale = window.scale_factor();
     let (speaker_w, tone_w) = (206.0, 200.0);
+    let chip_w = super::engine::chip_width(view, window);
     let on = view.model.listen != Listen::Bypass && view.model.tone.enabled;
     let mut pill = |i: usize, w: f32, h: f32, kind: Pill| {
         view.layers.pills[i].get((physical(w, scale), physical(h, scale), kind as u8), || render_pill(physical(w, scale), physical(h, scale), scale, kind))
@@ -164,7 +165,7 @@ pub fn header(view: &mut EqWindow, window: &mut Window, cx: &mut Context<EqWindo
     let speaker = pill(0, speaker_w, PILL_H, Pill::Glass);
     let tone = pill(1, tone_w, PILL_H, Pill::Glass);
     let power = pill(2, POWER, POWER, if on { Pill::Power } else { Pill::PowerOff });
-    let engine_pill = pill(5, super::engine::CHIP_W, PILL_H, Pill::Glass);
+    let engine_pill = pill(5, chip_w, PILL_H, Pill::Glass);
     let speaker_name: SharedString = view.model.speaker_label().into();
     let tone_name: SharedString = view.model.tone_name.clone().unwrap_or_else(|| t!("Kendi ayarın").to_owned()).into();
 
@@ -212,7 +213,7 @@ pub fn header(view: &mut EqWindow, window: &mut Window, cx: &mut Context<EqWindo
                         }),
                     )
             }))
-            .child(super::engine::chip(view, engine_pill, cx))
+            .child(super::engine::chip(view, engine_pill, chip_w, cx))
             .child(picker(Menu::Speaker, speaker, speaker_w, t!("Çıkış"), speaker_name, view, cx))
             .child(picker(Menu::Tone, tone, tone_w, t!("Ton"), tone_name, view, cx))
             .child(

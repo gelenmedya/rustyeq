@@ -44,9 +44,12 @@ fn step(id: &'static str, icon: IconName, possible: bool) -> Stateful<Div> {
         .child(Icon::new(icon))
 }
 
-pub fn footer(view: &mut EqWindow, scale: f32, cx: &mut Context<EqWindow>) -> Div {
+pub fn footer(view: &mut EqWindow, window: &Window, scale: f32, cx: &mut Context<EqWindow>) -> Div {
     let delta_on = view.model.listen == Listen::Delta;
-    let (delta_w, test_w) = (140.0, 252.0);
+    // as wide as the label needs, never narrower than the Turkish one was drawn for
+    let (delta_label, test_label) = (t!("Farkı dinle"), t!("Hoparlörü ve odayı test et"));
+    let fit = |label: &str, least: f32| (super::text_width(window, label, 15.0).ceil() + 44.0).max(least);
+    let (delta_w, test_w) = (fit(delta_label, 140.0), fit(test_label, 252.0));
     let mut pill = |i: usize, w: f32, kind: Pill| {
         view.layers.pills[i].get((physical(w, scale), physical(BUTTON_H, scale), kind as u8), || render_pill(physical(w, scale), physical(BUTTON_H, scale), scale, kind))
     };
@@ -72,14 +75,14 @@ pub fn footer(view: &mut EqWindow, scale: f32, cx: &mut Context<EqWindow>) -> Di
             v.step_forward();
             v.changed(cx);
         })))
-        .child(button("delta", delta, delta_w, t!("Farkı dinle"), if delta_on { INK } else { ASH }).on_mouse_down(
+        .child(button("delta", delta, delta_w, delta_label, if delta_on { INK } else { ASH }).on_mouse_down(
             MouseButton::Left,
             cx.listener(|v, _: &MouseDownEvent, _, cx| {
                 v.model.set_listen(if v.model.listen == Listen::Delta { Listen::Tone } else { Listen::Delta });
                 v.changed(cx);
             }),
         ))
-        .child(button("test", test, test_w, t!("Hoparlörü ve odayı test et"), ASH).on_mouse_down(
+        .child(button("test", test, test_w, test_label, ASH).on_mouse_down(
             MouseButton::Left,
             cx.listener(|v, _: &MouseDownEvent, _, cx| {
                 if v.test_ui == super::listening::TestUi::Closed {
