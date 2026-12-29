@@ -52,6 +52,11 @@ pub enum Heard {
     Yes { rate: u32, channels: u32 },
     /// It is in the slot but nothing has played through it since Windows' audio started (or no sound yet).
     Waiting,
+    /// As `Waiting`, and Windows has the device's effects switched off: it cannot start.
+    EffectsOff,
+    /// As `Waiting`, on a device whose driver keeps a list of its own effects (Realtek with Waves: rustyeq issue 2). The engine
+    /// was seen to stay silent there; that Windows takes the list and passes the single slot over is the likely reason, not a proven one.
+    DriverList,
     /// It is in the slot but says the tone file could not be read.
     BadTone(String),
     /// Installed for the device, but the slot holds something else now (Equalizer APO's configurator, a driver update).
@@ -74,6 +79,8 @@ pub fn heard(s: &EngineStatus, id: &str) -> Heard {
             ToneState::Error(line) => Heard::BadTone(line.clone()),
             _ => Heard::Yes { rate: f.rate, channels: f.channels },
         },
+        _ if d.effects_off => Heard::EffectsOff,
+        _ if d.driver_list => Heard::DriverList,
         _ => Heard::Waiting,
     }
 }

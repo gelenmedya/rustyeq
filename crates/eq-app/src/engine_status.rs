@@ -32,6 +32,8 @@ pub fn status(engine: &Engine, outputs: &Outputs, restart: bool, own: &Heard, ow
         Heard::Yes { .. } if apo_plays => Some((Level::Good, t!("Çalışıyor, Equalizer APO ile: {N}").replace("{N}", &name))),
         Heard::Yes { .. } => Some((Level::Good, t!("Çalışıyor, rustyeq motoruyla: {N}").replace("{N}", &name))),
         Heard::Waiting => Some((Level::Warn, t!("rustyeq motoru kurulu; bir ses çalınca başlar").to_owned())),
+        Heard::EffectsOff => Some((Level::Bad, t!("Windows'ta bu çıkışın ses geliştirmeleri kapalı: rustyeq motoru başlayamaz").to_owned())),
+        Heard::DriverList => Some((Level::Warn, t!("rustyeq motoru kurulu ama başlamadı: bu çıkışın sürücüsü kendi efektlerini kullanıyor").to_owned())),
         Heard::BadTone(_) => Some((Level::Bad, t!("rustyeq motoru tonu okuyamadı").to_owned())),
         Heard::Displaced => Some((Level::Bad, t!("rustyeq motorunun yerini başka bir efekt aldı: yeniden kur").to_owned())),
         Heard::Protected => Some((Level::Bad, t!("Windows rustyeq motorunu yüklemiyor: korumalı ses açık").to_owned())),

@@ -71,6 +71,10 @@ pub struct DeviceStatus {
     /// Equalizer APO's pre-mix copy is on the device too (SFX or LFX): then the app can hand the tone to Equalizer APO
     /// instead (its `Stage: pre-mix`), with no administrator and no restart, to compare the two.
     pub eapo_pre_mix: bool,
+    /// The device's effects ("Audio enhancements") are switched off in Windows, so none is loaded.
+    pub effects_off: bool,
+    /// The driver keeps its effects in the list slots ([`layout::LIST_SLOTS`]), beside the single slot the engine is in.
+    pub driver_list: bool,
     /// What the engine says about itself on this device; `Err` is why there is nothing (no file yet, or unreadable).
     pub engine: Result<StatusFile, String>,
 }
@@ -354,6 +358,12 @@ pub fn status_with(sys: &dyn System) -> EngineStatus {
         let eapo_pre_mix = [layout::SLOT_SFX, layout::SLOT_LFX]
             .iter()
             .any(|&s| get_str(sys, &fx, &layout::fx_value(s)).is_some_and(|c| same_clsid(&c, layout::EAPO_PRE_MIX_CLSID)));
+        let effects_off = get_dword(sys, &fx, layout::DISABLE_SYSFX) == Some(1);
+        let driver_list = layout::LIST_SLOTS.iter().any(|&s| match sys.reg_get(&fx, &layout::fx_value(s)) {
+            Ok(Some(RegValue::Multi(list))) => list.iter().any(|c| !c.trim().is_empty()),
+            Ok(Some(RegValue::Str(c))) => !c.trim().is_empty(),
+            _ => false,
+        });
         let file = layout::status_dir().join(format!("{guid}.txt"));
         let engine = match sys.read_text(&file) {
             None => Err("no status file yet".to_string()),
@@ -366,6 +376,8 @@ pub fn status_with(sys: &dyn System) -> EngineStatus {
             slot,
             active,
             eapo_pre_mix,
+            effects_off,
+            driver_list,
             engine,
         });
     }

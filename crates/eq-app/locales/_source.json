@@ -976,5 +976,41 @@
   "key": "Motorun kayıt klasörünü aç",
   "tr": "Motorun kayıt klasörünü aç",
   "en": "Open the engine's log folder"
+ },
+ {
+  "id": "fb03e181",
+  "key": "Windows'ta bu çıkışın ses geliştirmeleri kapalı: rustyeq motoru başlayamaz",
+  "tr": "Windows'ta bu çıkışın ses geliştirmeleri kapalı: rustyeq motoru başlayamaz",
+  "en": "Audio enhancements are off for this output in Windows: rustyeq's engine cannot start"
+ },
+ {
+  "id": "d5e873b1",
+  "key": "rustyeq motoru kurulu ama başlamadı: bu çıkışın sürücüsü kendi efektlerini kullanıyor",
+  "tr": "rustyeq motoru kurulu ama başlamadı: bu çıkışın sürücüsü kendi efektlerini kullanıyor",
+  "en": "rustyeq's engine is installed but has not started: this output's driver uses effects of its own"
+ },
+ {
+  "id": "e5a07549",
+  "key": "Windows Ayarları › Sistem › Ses › bu çıkış › Ses geliştirmeleri kapalı; açılınca motor başlar",
+  "tr": "Windows Ayarları › Sistem › Ses › bu çıkış › Ses geliştirmeleri kapalı; açılınca motor başlar",
+  "en": "Windows Settings › System › Sound › this output › Audio enhancements is off; the engine starts once it is on"
+ },
+ {
+  "id": "7ffe0df2",
+  "key": "Bir ses çalarken de başlamıyorsa, sürücünün kendi efektleri (Waves, Realtek, Dolby) motorun önünde olabilir",
+  "tr": "Bir ses çalarken de başlamıyorsa, sürücünün kendi efektleri (Waves, Realtek, Dolby) motorun önünde olabilir",
+  "en": "If it does not start while a sound plays either, the driver's own effects (Waves, Realtek, Dolby) may stand in its way"
+ },
+ {
+  "id": "64259a8e",
+  "key": "ses geliştirmeleri kapalı",
+  "tr": "ses geliştirmeleri kapalı",
+  "en": "audio enhancements are off"
+ },
+ {
+  "id": "469c476e",
+  "key": "kurulu, başlamadı",
+  "tr": "kurulu, başlamadı",
+  "en": "installed, not started"
  }
 ]

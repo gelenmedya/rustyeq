@@ -31,6 +31,9 @@ pub const SLOT_GFX: u32 = 2;
 pub const SLOT_SFX: u32 = 5;
 pub const SLOT_MFX: u32 = 6;
 pub const SLOT_EFX: u32 = 7;
+/// The slots that hold a list of effects (REG_MULTI_SZ, Windows 10 1803 and later): stream, mode, endpoint. Realtek's driver fills
+/// these and leaves the single ones above empty.
+pub const LIST_SLOTS: [u32; 3] = [13, 14, 15];
 /// Processing modes of a slot: `"{MODE_PREFIX},{slot}"` is a REG_MULTI_SZ, normally `DEFAULT_MODE`.
 pub const MODE_PREFIX: &str = "{d3993a3f-99c2-4402-b5ec-a92a0367664b}";
 pub const DEFAULT_MODE: &str = "{C18E2F7E-933D-4965-B7D1-1EEF228D2AF3}";

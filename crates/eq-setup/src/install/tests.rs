@@ -383,3 +383,19 @@ fn a_device_without_a_status_file_says_so() {
     install_with(&mut f, &opts(G1)).unwrap();
     assert!(status_with(&f).devices[0].engine.is_err());
 }
+
+#[test]
+fn a_silent_engine_s_device_says_what_may_stand_in_its_way() {
+    let mut f = machine(&[G1]);
+    install_with(&mut f, &opts(G1)).unwrap();
+    let fx = layout::fx_key(G1);
+    let seen = |f: &Fake| (status_with(f).devices[0].effects_off, status_with(f).devices[0].driver_list);
+    assert_eq!(seen(&f), (false, false));
+    // an empty list is none
+    f.reg_set(&fx, &layout::fx_value(14), RegValue::Multi(vec![String::new()])).unwrap();
+    assert_eq!(seen(&f), (false, false));
+    f.reg_set(&fx, &layout::fx_value(14), RegValue::Multi(vec![DEVICE_FX.to_string()])).unwrap();
+    assert_eq!(seen(&f), (false, true));
+    f.set_dword(&fx, layout::DISABLE_SYSFX, 1);
+    assert_eq!(seen(&f), (true, true));
+}

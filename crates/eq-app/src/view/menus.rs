@@ -324,6 +324,8 @@ fn own_engine_rows(view: &mut EqWindow, list: Div, cx: &mut Context<EqWindow>) -
     let says = match &heard {
         Heard::Yes { rate, channels } => t!("Bu aygıtta çalışıyor: {R} Hz, {C} kanal").replace("{R}", &rate.to_string()).replace("{C}", &channels.to_string()),
         Heard::Waiting => t!("Bu aygıtta kurulu; bir ses çalınca başlar").to_owned(),
+        Heard::EffectsOff => t!("Windows Ayarları › Sistem › Ses › bu çıkış › Ses geliştirmeleri kapalı; açılınca motor başlar").to_owned(),
+        Heard::DriverList => t!("Bir ses çalarken de başlamıyorsa, sürücünün kendi efektleri (Waves, Realtek, Dolby) motorun önünde olabilir").to_owned(),
         Heard::BadTone(line) => format!("{}: {line}", t!("Ton dosyasında okunamayan satır")),
         Heard::Displaced => t!("Kurulmuştu, ama yerinde artık başka bir efekt var").to_owned(),
         Heard::Protected => t!("Windows'un korumalı sesi açık: imzasız efektler yüklenmiyor").to_owned(),
@@ -349,6 +351,8 @@ fn own_engine_rows(view: &mut EqWindow, list: Div, cx: &mut Context<EqWindow>) -
         let state = match &here {
             Heard::Yes { .. } => t!("çalışıyor"),
             Heard::Waiting => t!("kurulu, ses bekliyor"),
+            Heard::EffectsOff => t!("ses geliştirmeleri kapalı"),
+            Heard::DriverList => t!("kurulu, başlamadı"),
             Heard::BadTone(_) => t!("tonu okuyamadı"),
             Heard::Displaced => t!("yerini başka efekt aldı"),
             Heard::Protected => t!("korumalı ses açık"),
